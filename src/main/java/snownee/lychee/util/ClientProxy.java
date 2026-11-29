@@ -22,10 +22,13 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import snownee.kiwi.loader.Platform;
 import snownee.kiwi.util.KEvent;
 import snownee.lychee.Lychee;
 import snownee.lychee.client.gui.InteractiveRenderElement;
+import snownee.lychee.client.pip.VoxelElementRenderState;
+import snownee.lychee.client.pip.VoxelElementRenderer;
 import snownee.lychee.util.action.ActionRenderer;
 import snownee.lychee.util.particles.dripstone.DripstoneParticleService;
 import snownee.lychee.util.particles.dripstone.client.ParticleFactories;
@@ -93,6 +96,10 @@ public class ClientProxy {
 					event.registerSpriteSet(DripstoneParticleService.DRIPSTONE_FALLING, ParticleFactories.Falling::new);
 					event.registerSpriteSet(DripstoneParticleService.DRIPSTONE_SPLASH, ParticleFactories.Splash::new);
 				});
+
+		modEventBus.addListener(
+				RegisterPictureInPictureRenderersEvent.class,
+				event -> event.register(VoxelElementRenderState.class, VoxelElementRenderer::new));
 
 		ActionRenderer.init();
 		ElementRenderer.init();

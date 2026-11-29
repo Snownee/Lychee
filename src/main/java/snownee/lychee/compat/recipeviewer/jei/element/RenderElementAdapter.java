@@ -1,5 +1,7 @@
 package snownee.lychee.compat.recipeviewer.jei.element;
 
+import org.jspecify.annotations.Nullable;
+
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.inputs.IJeiGuiEventListener;
@@ -18,10 +20,21 @@ import snownee.lychee.client.gui.RenderElement;
 public class RenderElementAdapter implements IRecipeWidget, IJeiGuiEventListener, IDrawable {
 	private final RenderElement element;
 	private final ScreenRectangle bounds;
+	private final @Nullable ScreenRectangle clip;
 
 	public RenderElementAdapter(RenderElement element) {
+		this(element, null);
+	}
+
+	/**
+	 * @param clip the area of the recipe the element is allowed to paint in, in category-local coordinates. An element
+	 *             can be much bigger than the recipe card - an animated volume is - and the overflow has to be cut
+	 *             instead of covering the rest of the viewer.
+	 */
+	public RenderElementAdapter(RenderElement element, @Nullable ScreenRectangle clip) {
 		this.element = element;
 		this.bounds = new ScreenRectangle((int) element.x(), (int) element.y(), element.width(), element.height());
+		this.clip = clip;
 	}
 
 	@Override
@@ -48,7 +61,23 @@ public class RenderElementAdapter implements IRecipeWidget, IJeiGuiEventListener
 		if (element instanceof InteractiveRenderElement interactive) {
 			interactive.updateHoverState(element.x() + mouseX, element.y() + mouseY);
 		}
+		// the pose of a widget is the recipe pose moved to the position of the widget, so the clip moves with it
+		enableClip(guiGraphics);
 		draw(guiGraphics, (int) -element.x(), (int) -element.y());
+		if (clip != null) {
+			guiGraphics.disableScissor();
+		}
+	}
+
+	private void enableClip(GuiGraphicsExtractor guiGraphics) {
+		if (clip == null) {
+			return;
+		}
+		guiGraphics.enableScissor(
+				clip.left() - bounds.left(),
+				clip.top() - bounds.top(),
+				clip.right() - bounds.left(),
+				clip.bottom() - bounds.top());
 	}
 
 	@Override
