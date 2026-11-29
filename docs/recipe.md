@@ -22,7 +22,7 @@ Recipes should be placed in `data/<namespace>/recipe/` folder, like normal data-
     | ghost               | only show in JEI/REI/EMI but does not take effect ^optional^{ title="default: false" } | true \| false                                                                                      |
     | hide_in_viewer      | hide in JEI/REI/EMI ^optional^{ title="default: false" }                               | true \| false                                                                                      |
     | group               | show this recipe in a new category in JEI/REI/EMI ^optional^                           | string (Identifier)                                                                                |
-    | max_repeats         | max repeats for a processing. not work for a unrepeatable recipe ^optional^            | [IntBounds](general-types.md#intbounds)                                                            |
+    | max_repeats         | max repeats for a processing ^optional^                                                | [IntBounds](general-types.md#intbounds)                                                            |
     |                     | additional properties...                                                               |                                                                                                    |
 
 === "Fabric"
@@ -37,8 +37,12 @@ Recipes should be placed in `data/<namespace>/recipe/` folder, like normal data-
     | ghost                  | only show in JEI/REI/EMI but does not take effect ^optional^{ title="default: false" } | true \| false                                                                                      |
     | hide_in_viewer         | hide in JEI/REI/EMI ^optional^{ title="default: false" }                               | true \| false                                                                                      |
     | group                  | show this recipe in a new category in JEI/REI/EMI ^optional^                           | string (Identifier)                                                                                |
-    | max_repeats            | max repeats for a processing. not work for a unrepeatable recipe ^optional^            | [IntBounds](general-types.md#intbounds)                                                            |
+    | max_repeats            | max repeats for a processing ^optional^                                                | [IntBounds](general-types.md#intbounds)                                                            |
     |                        | additional properties...                                                               |                                                                                                    |
+
+!!! note
+
+    Recipe types that use an ingredient collection accept at most 27 items in total. The count of each [SizedIngredient](general-types.md#sizedingredient) is included in this limit. Ghost recipes are not limited.
 
 ## Recipe Types
 
@@ -48,19 +52,19 @@ Event when a player uses item on a block.
 
 Currently, interaction with fluid blocks is not supported.
 
-Default behavior: Item is consumed.
+Default behavior: Item is consumed, and the vanilla block interaction is cancelled.
 
-This recipe type is not [repeatable](concepts.md#repeatability).
+This recipe type is not [repeatable](concepts.md#repeatability) by default.
 
 !!! note "Format"
 
-    | Name     | Description               | Type / Literal                                                                                               |
-    | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-    | type     | type                      | "lychee:block_interacting"                                                                                   |
-    | item_in  | the item in player's hand | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
-    | block_in | the block being used      | [BlockPredicate](general-types.md#blockpredicate)                                                            |
+    | Name     | Description                                     | Type / Literal                                                                                               |
+    | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+    | type     | type                                            | "lychee:block_interacting"                                                                                   |
+    | item_in  | the item in player's hand                       | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
+    | block_in | the block being used ^optional^{ title="default: any block" } | [BlockPredicate](general-types.md#blockpredicate)                                                            |
 
-    `item_in` can accept an ingredient list with 2 ingredients. The second one is the item in the off hand.
+    `item_in` can accept an ingredient list with 2 ingredients. The second one is the item in the other hand of the interacting hand.
 
 ??? example
 
@@ -130,7 +134,7 @@ This recipe type is not [repeatable](concepts.md#repeatability).
             ```yaml
             type: lychee:block_interacting
             item_in:
-              type: lychee:always_true
+              neoforge:ingredient_type: lychee:always_true
             block_in: minecraft:stone
             ```
 
@@ -140,7 +144,7 @@ This recipe type is not [repeatable](concepts.md#repeatability).
             {
                 "type": "lychee:block_interacting",
                 "item_in": {
-                    "type": "lychee:always_true"
+                    "neoforge:ingredient_type": "lychee:always_true"
                 },
                 "block_in": "minecraft:stone"
             }
@@ -175,23 +179,67 @@ This recipe type is not [repeatable](concepts.md#repeatability).
 
 ### Click on a Block with Item
 
-Event when a player click on a block with item.
+Event when a player left-clicks a block with item.
 
 Currently, interaction with fluid blocks is not supported.
 
-Default behavior: Item is consumed.
+Default behavior: Item is consumed. The block cannot be destroyed unless `can_destroy` is true.
 
-This recipe type is not [repeatable](concepts.md#repeatability).
+This recipe type is not [repeatable](concepts.md#repeatability) by default.
 
 !!! note "Format"
 
-    | Name     | Description               | Type / Literal                                                                                               |
-    | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-    | type     | type                      | "lychee:block_clicking"                                                                                      |
-    | item_in  | the item in player's hand | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
-    | block_in | the block being clicked   | [BlockPredicate](general-types.md#blockpredicate)                                                            |
+    | Name       | Description                                                                                          | Type / Literal                                                                                               |
+    | ---------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+    | type       | type                                                                                                 | "lychee:block_clicking"                                                                                      |
+    | item_in    | the item in player's hand                                                                            | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
+    | block_in   | the block being clicked ^optional^{ title="default: any block" }                                     | [BlockPredicate](general-types.md#blockpredicate)                                                            |
+    | can_destroy | whether the player can break the block ^optional^{ title="default: false" }                          | true \| false                                                                                                |
+    | action     | which click actions trigger this recipe ^optional^{ title="default: [&quot;start&quot;]" }            | "start" \| "stop" \| "abort" \| a list of them                                                               |
 
-    `item_in` can accept an ingredient list with 2 ingredients. The second one is the item in the off hand.
+    `action` values:
+
+    - `start`: when the player first left-clicks a block.
+    - `stop`: when the player stops left-clicking a block by completely breaking it.
+    - `abort`: when the player stops left-clicking a block by releasing the button, or no longer targets the same block before it breaks.
+
+    `item_in` can accept an ingredient list with 2 ingredients. The second one is the item in the other hand of the interacting hand.
+
+??? example
+
+    ===! "YAML"
+
+        ```yaml
+        type: lychee:block_clicking
+        item_in: bucket
+        block_in: grass_block
+        can_destroy: false
+        action:
+        - abort
+        post:
+        - prevent_default
+        - drop cod
+        ```
+
+    === "JSON"
+
+        ```json
+        {
+            "type": "lychee:block_clicking",
+            "item_in": "bucket",
+            "block_in": "grass_block",
+            "can_destroy": false,
+            "action": [
+                "abort"
+            ],
+            "post": [
+                "prevent_default",
+                "drop cod"
+            ]
+        }
+        ```
+
+    Description: When a player clicks a grass block with a bucket and releases the button, a cod will be dropped.
 
 ??? note "Note: Matches empty hand"
 
@@ -208,7 +256,7 @@ This recipe type is not [repeatable](concepts.md#repeatability).
             ```yaml
             type: lychee:block_clicking
             item_in:
-              type: lychee:always_true
+              neoforge:ingredient_type: lychee:always_true
             block_in: minecraft:stone
             ```
 
@@ -218,7 +266,7 @@ This recipe type is not [repeatable](concepts.md#repeatability).
             {
                 "type": "lychee:block_clicking",
                 "item_in": {
-                    "type": "lychee:always_true"
+                    "neoforge:ingredient_type": "lychee:always_true"
                 },
                 "block_in": "minecraft:stone"
             }
@@ -268,7 +316,7 @@ Default behavior: none.
 
 !!! note
 
-    Items such as netherite or nether star can't catch fire.
+    Items such as netherite can't catch fire. Other items, such as the nether star, can still be destroyed by fire unless they are added to the tag below.
 
     Related tag: [`lychee:fire_immune`](extra-features.md#lycheefire_immune)
 
@@ -306,10 +354,10 @@ Default behavior: Item is consumed.
 
     | Name     | Description                        | Type / Literal                                                                                               |
     | -------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-    | type     | type                               | "lychee:item_inside"                                                                                         |
-    | item_in  | the ticking item(s)                | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
-    | block_in | the block where the item(s) in     | [BlockPredicate](general-types.md#blockpredicate)                                                            |
-    | time     | waiting time in seconds ^optional^ | int                                                                                                          |
+    | type     | type                                                         | "lychee:item_inside"                                                                                         |
+    | item_in  | the ticking item(s)                                          | [SizedIngredient](general-types.md#sizedingredient) \| [SizedIngredient](general-types.md#sizedingredient)[] |
+    | block_in | the block where the item(s) in ^optional^{ title="default: any block" } | [BlockPredicate](general-types.md#blockpredicate)                                                            |
+    | time     | waiting time in seconds ^optional^{ title="default: 0" }     | int (>= 0)                                                                                                   |
 
 ??? example
 
@@ -381,14 +429,17 @@ Default behavior: Anvil is damaged.
 
 !!! note "Format"
 
-    | Name          | Description                                                                              | Type / Literal                                                                           |
-    | ------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-    | type          | type                                                                                     | "lychee:anvil_crafting"                                                                  |
-    | item_in       | the input items (the second one is optional)                                             | [Ingredient](general-types.md#ingredient) \| [Ingredient](general-types.md#ingredient)[] |
-    | item_out      | the result item                                                                          | [ItemStack](general-types.md#itemstack)                                                  |
-    | level_cost    | player's xp level ^optional^{ title="default: 1" }                                       | int && >=1                                                                               |
-    | material_cost | amount of items that will be cost from right input slot ^optional^{ title="default: 1" } | int                                                                                      |
-    | assembling    | actions that running before the result is displayed ^optional^                           | [PostAction](post-action.md) \| [PostAction](post-action.md)[]                           |
+    | Name                  | Description                                                                              | Type / Literal                                                                           |
+    | --------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+    | type                  | type                                                                                     | "lychee:anvil_crafting"                                                                  |
+    | item_in               | the input items (the second one is optional)                                             | [Ingredient](general-types.md#ingredient) \| [Ingredient](general-types.md#ingredient)[] |
+    | item_out              | the result item                                                                          | [ItemStack](general-types.md#itemstack)                                                  |
+    | level_cost            | player's xp level ^optional^{ title="default: 1" }                                       | int && >=1                                                                               |
+    | material_cost         | amount of items that will be cost from right input slot ^optional^{ title="default: 1" } | int (>= 0)                                                                               |
+    | preserve_enchantments | combine the enchantments of the input items onto the result ^optional^{ title="default: false" } | true \| false                                                                    |
+    | assembling            | actions that running before the result is displayed ^optional^                           | [PostAction](post-action.md) \| [PostAction](post-action.md)[]                           |
+
+    If only one ingredient is given, both anvil slots must match it.
 
 ??? example
 
@@ -516,6 +567,48 @@ Default behavior: Falling block becomes block or drops item. Canceling this will
 
     Normally it will process all the items that touches the falling block, but if the landing block is tagged with `lychee:extend_box` (cauldrons by default), it will collect items inside the landing block as well.
 
+### Sculk Spreading
+
+Event when a sculk vein spreads onto a block.
+
+This recipe type is not [repeatable](concepts.md#repeatability).
+
+Default behavior: The sculk vein spreads onto the block. Canceling this with `prevent_default` stops the spreading.
+
+!!! note "Format"
+
+    | Name     | Description                                                                 | Type / Literal                                    |
+    | -------- | --------------------------------------------------------------------------- | ------------------------------------------------- |
+    | type     | type                                                                        | "lychee:sculk_spreading"                          |
+    | block_in | the block that the sculk vein spreads onto                                  | [BlockPredicate](general-types.md#blockpredicate) |
+    | charge   | the sculk charge consumed by one spread ^optional^{ title="default: 1" }    | int \| IntProvider                                |
+
+    `block_in` is required and cannot be a wildcard, unless the recipe is `ghost`.
+
+??? example
+
+    ===! "YAML"
+
+        ```yaml
+        type: lychee:sculk_spreading
+        block_in: tnt
+        charge: 2
+        post: place cauldron
+        ```
+
+    === "JSON"
+
+        ```json
+        {
+            "type": "lychee:sculk_spreading",
+            "block_in": "tnt",
+            "charge": 2,
+            "post": "place cauldron"
+        }
+        ```
+
+    Description: When a sculk vein spreads onto TNT, the TNT will become a cauldron and 2 sculk charges will be consumed.
+
 ### Lightning Channeling
 
 Event when a lightning is channeling.
@@ -601,10 +694,11 @@ Default behavior: Continue matching the rest of the recipes.
 
 !!! note "Format"
 
-    | Name   | Description      | Type / Literal                                                                          |
-    | ------ | ---------------- | --------------------------------------------------------------------------------------- |
-    | type   | type             | "lychee:entity_ticking"                                                                 |
-    | entity | entity predicate | [EntityPredicate](https://minecraft.wiki/w/Advancement/Conditions/entity?oldid=2600889) |
+    | Name     | Description                                                         | Type / Literal                                                                          |
+    | -------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+    | type     | type                                                                | "lychee:entity_ticking"                                                                 |
+    | entity   | entity predicate. must specify at least one entity type             | [EntityPredicate](https://minecraft.wiki/w/Advancement/Conditions/entity?oldid=2600889) |
+    | interval | run the recipe every N ticks ^optional^{ title="default: 1" }       | int (> 0)                                                                               |
 
 !!! note
 
@@ -712,7 +806,9 @@ Default behavior: Do the default ticking behavior.
     | Name     | Description | Type / Literal                                    |
     | -------- | ----------- | ------------------------------------------------- |
     | type     | type        | "lychee:random_block_ticking"                     |
-    | block_in | the block   | [BlockPredicate](general-types.md#blockpredicate) |
+    | block_in | the block ^optional^{ title="default: any block" } | [BlockPredicate](general-types.md#blockpredicate) |
+
+    A wildcard `block_in` is rejected unless the recipe is `ghost`.
 
 !!! note
 
@@ -724,7 +820,7 @@ Event when a block is randomly ticked.
 
 This recipe type is not [repeatable](concepts.md#repeatability).
 
-Default behavior: Do the default ticking behavior.
+Default behavior: The vanilla random ticking behavior is cancelled when a recipe matches.
 
 !!! note "Format"
 
@@ -768,16 +864,20 @@ Default behavior: none.
 
 !!! note "Format"
 
-    | Name       | Description                                                    | Type / Literal                                                        |
-    | ---------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
-    | type       | type                                                           | "lychee:crafting"                                                     |
-    | pattern    | same as vanilla                                                |                                                                       |
-    | key        | same as vanilla                                                |                                                                       |
-    | result     | same as vanilla                                                | [ItemStack](general-types.md#itemstack)(shorthand item not supported) |
-    | group      | same as vanilla ^optional^                                     |                                                                       |
-    | assembling | actions that running before the result is displayed ^optional^ | [PostAction](post-action.md) \| [PostAction](post-action.md)[]        |
+    | Name              | Description                                                    | Type / Literal                                                        |
+    | ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+    | type              | type                                                           | "lychee:crafting"                                                     |
+    | pattern           | same as vanilla                                                |                                                                       |
+    | key               | same as vanilla                                                |                                                                       |
+    | result            | same as vanilla                                                | [ItemStack](general-types.md#itemstack)                               |
+    | group             | same as vanilla ^optional^                                     | string (Identifier)                                                   |
+    | category          | same as vanilla ^optional^{ title="default: misc" }            | string                                                                |
+    | show_notification | same as vanilla ^optional^{ title="default: true" }            | true \| false                                                         |
+    | assembling        | actions that running before the result is displayed ^optional^ | [PostAction](post-action.md) \| [PostAction](post-action.md)[]        |
 
-    Note: You cannot use shorthand ingredients or result in this recipe type.
+    Ingredients in `key` use the vanilla format, so plain item ids, tags and lists are supported. Lychee's count-prefixed shorthand like `3x pufferfish` is not supported here. The result can also be a plain item id.
+
+    `group` must be a valid resource location, because it is also used by Lychee to group recipes.
 
 ??? example
 
@@ -789,16 +889,13 @@ Default behavior: none.
         - A
         - B
         key:
-          A:
-            item: pufferfish
-          B:
-            item: water_bucket
-        result:
-          id: apple
+          A: pufferfish
+          B: water_bucket
+        result: apple
         post:
           type: set_item
           target: /key/B
-          id: air
+          id: minecraft:air
         assembling:
           type: set_item
           target: /result
@@ -815,20 +912,14 @@ Default behavior: none.
                 "B"
             ],
             "key": {
-                "A": {
-                    "item": "pufferfish"
-                },
-                "B": {
-                    "item": "water_bucket"
-                }
+                "A": "pufferfish",
+                "B": "water_bucket"
             },
-            "result": {
-                "id": "apple"
-            },
+            "result": "apple",
             "post": {
                 "type": "set_item",
                 "target": "/key/B",
-                "id": "air"
+                "id": "minecraft:air"
             },
             "assembling": {
                 "type": "set_item",

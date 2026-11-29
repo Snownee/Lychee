@@ -1,5 +1,9 @@
 # KubeJS Integration
 
+!!! note
+
+    The KubeJS integration is only available in the NeoForge version of Lychee.
+
 ## Adding YAML Recipes
 
 ```js
@@ -7,8 +11,7 @@ ServerEvents.recipes((event) => {
   let yamlRecipe = (yaml) => event.custom(Lychee.toJSON(yaml))
   yamlRecipe(`
     type: 'lychee:item_burning'
-    item_in:
-      item: grass_block
+    item_in: grass_block
     post:
       - type: delay
         s: 0.2
@@ -26,7 +29,7 @@ ServerEvents.recipes((event) => {
 
 ## Adding Recipes in OOP Style
 
-[Reference](https://github.com/Snownee/Lychee/blob/1.21-neoforge/src/main/java/snownee/lychee/datagen/LycheeBuilder.java)
+[Reference](https://github.com/Snownee/Lychee/blob/26.1-neoforge/src/main/java/snownee/lychee/datagen/LycheeBuilder.java)
 
 ```js
 ServerEvents.recipes((event) => {
@@ -43,6 +46,8 @@ ServerEvents.recipes((event) => {
 })
 ```
 
+The builder must be converted with `Lychee.toJSON` between `create()` and `teardown()`. Passing a YAML string to `Lychee.toJSON` does not have this restriction.
+
 ## Adding JSON Recipes
 
 Please see [KubeJS Wiki](https://wiki.latvian.dev/books/kubejs/page/recipes#bkmrk-custom%2Fmodded-json-r).
@@ -53,11 +58,14 @@ First you need to add a custom action somewhere in your recipe:
 
 !!! note "Format"
 
-    | Name | Description       | Type / Literal |
-    | ---- | ----------------- | -------------- |
-    | type | type              | "custom"       |
-    | id   | id                | string         |
-    | data | custom properties | dictionary     |
+    | Name           | Description                                                              | Type / Literal |
+    | -------------- | ------------------------------------------------------------------------ | -------------- |
+    | type           | type                                                                     | "custom"       |
+    | id             | id                                                                       | string         |
+    | data           | custom properties ^optional^{ title="default: {}" }                      | dictionary     |
+    | repeatable     | whether this action can be bulk-processed ^optional^{ title="default: true" } | true \| false |
+    | preventSync    | do not sync this action to the client ^optional^{ title="default: false" } | true \| false |
+    | allowClientRun | allow this action to run on the client side ^optional^{ title="default: true" } | true \| false |
 
 !!! example
 
@@ -79,7 +87,7 @@ LycheeEvents.customAction('example_log_action', (event) => {
   let msg = event.data.custom_property
 
   // use ProbeJS for more information about the parameters
-  event.applyFunc = (recipe, ctx, times) => {
+  event.applyFunc = (ctx, actionContext, times) => {
     console.log(msg)
   }
   // it is recommended to cancel the event to prevent the action from being modified by other codes
@@ -93,11 +101,11 @@ First you need to add a custom condition somewhere in your recipe:
 
 !!! note "Format"
 
-    | Name | Description       | Type / Literal |
-    | ---- | ----------------- | -------------- |
-    | type | type              | "custom"       |
-    | id   | id                | string         |
-    | data | custom properties | dictionary     |
+    | Name | Description                                         | Type / Literal |
+    | ---- | --------------------------------------------------- | -------------- |
+    | type | type                                                | "custom"       |
+    | id   | id                                                  | string         |
+    | data | custom properties ^optional^{ title="default: {}" } | dictionary     |
 
 !!! example
 
@@ -116,14 +124,14 @@ LycheeEvents.customCondition('example_always_true_condition', (event) => {
   // use ProbeJS for more information about the parameters
   // here you need to return the repeat times that no greater than the given times, or 0 if the condition is not met
   // in this case, the condition is always met
-  event.testFunc = (recipe, ctx, times) => times
+  event.testFunc = (ctx, actionContext, times) => times
 
   // this function is optional
   // will be called when the condition is displayed in JEI/REI/EMI on the client side
   // true    => checkmark
   // false   => cross
   // "default" => the default "-"
-  event.testInTooltipsFunc = () => true
+  event.testInTooltipsFunc = (level, player) => true
 
   // it is recommended to cancel the event to prevent the action from being modified by other codes
   event.cancel()
@@ -138,9 +146,12 @@ You can execute code when clicking the info badge in JEI/REI:
 // client script
 LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
   console.log(event.recipeId)
-  console.log(event.button == 0) // 0 for left click, 1 for right click
+  console.log(event.recipe) // the recipe object
+  console.log(event.action) // the InputAction that triggered this event
 })
 ```
+
+The same event also fires for custom UI elements that use the [`on_input`](ui-element.md#basic-format) property, with the value of `on_input` as the target id.
 
 ## Examples
 
@@ -152,12 +163,8 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
     {
     	"type": "lychee:anvil_crafting",
     	"item_in": [
-    		{
-    			"item": "diamond_sword"
-    		},
-    		{
-    			"item": "dirt"
-    		}
+    		"diamond_sword",
+    		"dirt"
     	],
     	"item_out": {
     		"id": "diamond_sword"
@@ -203,7 +210,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
 
     LycheeEvents.customAction('repair_item', event => {
         let durability = event.data.durability
-        event.applyFunc = (recipe, ctx, times) => {
+        event.applyFunc = (ctx, actionContext, times) => {
         	let input = ctx.getItem(0)
         	let material = ctx.getItem(1)
         	let output = ctx.getItem(2)
@@ -212,13 +219,14 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
         	for (; cost < material.count && output.damaged; cost++) {
         		output.setDamageValue(output.damageValue - durability)
         	}
-        	ctx.get(LycheeContextKey.ANVIL).materialCost = cost
+        	ctx.get(LycheeContextKey.ANVIL).setMaterialCost(cost)
         }
     })
 
     LycheeEvents.customCondition('is_item_damaged', event => {
         let target = LycheeReference.fromJson(event.data, "target")
-        event.testFunc = (recipe, ctx, times) => {
+        event.testFunc = (ctx, actionContext, times) => {
+            let recipe = ctx.get(LycheeContextKey.RECIPE)
             let indexes = recipe.getItemIndexes(target)
             return ctx.getItem(indexes.get(0)).damaged ? times : 0
         }
@@ -234,7 +242,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
     	"type": "lychee:anvil_crafting",
     	"item_in": [
     		{
-    			"type": "neoforge:components",
+    			"neoforge:ingredient_type": "neoforge:components",
     			"items": "diamond_chestplate",
     			"components": {
     				"minecraft:trim": {
@@ -243,9 +251,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
     				}
     			}
     		},
-    		{
-    			"item": "emerald"
-    		}
+    		"emerald"
     	],
     	"item_out": {
     		"id": "diamond_chestplate"
@@ -293,7 +299,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
     let trimPool = [$TrimPatterns.COAST, $TrimPatterns.SPIRE, $TrimPatterns.RIB, $TrimPatterns.SNOUT, $TrimPatterns.DUNE];
 
     LycheeEvents.customAction("apply_random_trim", (event) => {
-      event.applyFunc = (recipe, ctx, times) => {
+      event.applyFunc = (ctx, actionContext, times) => {
         let input = ctx.getItem(0);
         let output = ctx.getItem(2);
         let random = ctx.get(LycheeContextKey.RANDOM);
@@ -312,7 +318,8 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
 
     LycheeEvents.customCondition("is_item_trimmed", (event) => {
       let target = LycheeReference.fromJson(event.data, "target");
-      event.testFunc = (recipe, ctx, times) => {
+      event.testFunc = (ctx, actionContext, times) => {
+        let recipe = ctx.get(LycheeContextKey.RECIPE);
         let indexes = recipe.getItemIndexes(target);
         let stack = ctx.getItem(indexes.getInt(0));
         return stack == null ? 0 : stack.get($DataComponents.TRIM) != null ? times : 0;
@@ -330,9 +337,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
         "time": 5,
         "block_in": "*",
         "item_in": [
-            {
-                "item": "yellow_dye"
-            }
+            "yellow_dye"
         ],
         "post": [
             {
@@ -361,7 +366,7 @@ LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
     LycheeEvents.customCondition('neighbor_block_boost', event => {
     	let booster_block = event.data.booster_block
 
-    	event.testFunc = (recipe, ctx, times) => {
+    	event.testFunc = (ctx, actionContext, times) => {
     		let params = ctx.get(LycheeContextKey.LOOT_PARAMS)
     		let item = params.get($LootContextParams.THIS_ENTITY)
     		let count = item.lychee$getCount()

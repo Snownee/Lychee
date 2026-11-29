@@ -10,7 +10,7 @@ Contextual condition can be applied to a recipe, or a single result (aka Post Ac
 | ----------- | ------------------------------------------------------------------- | -------------- |
 | type        | type                                                                | string         |
 | secret      | displays as "???" in player's tooltip ^optional^                    | true \| false  |
-| description | overrides the default description with a translation key ^optional^ | string         |
+| description | overrides the default description ^optional^                        | TextComponent  |
 |             | additional properties...                                            |                |
 
 !!! note
@@ -58,10 +58,10 @@ Generates a random number between 0.0 and 1.0, and checks if it is less than a s
 
 !!! note "Format"
 
-    | Name   | Description                      | Type / Literal |
-    | ------ | -------------------------------- | -------------- |
-    | type   | type                             | "chance"       |
-    | chance | success rate as a number 0.0–1.0 | number         |
+    | Name   | Description                                         | Type / Literal |
+    | ------ | --------------------------------------------------- | -------------- |
+    | type   | type                                                | "chance"       |
+    | chance | success rate as a number between 0 and 1 (exclusive) | number         |
 
 ??? example
 
@@ -93,7 +93,9 @@ Checks if a `location_check` predicate is passed.
     | offsetX   | offsets to location ^optional^ | int                                                                                                        |
     | offsetY   | offsets to location ^optional^ | int                                                                                                        |
     | offsetZ   | offsets to location ^optional^ | int                                                                                                        |
-    | predicate | location predicate             | [LocationPredicate](https://minecraft.wiki/w/Advancement/Conditions/location?direction=next&oldid=3215528) |
+    | predicate | location predicate ^optional^  | [LocationPredicate](https://minecraft.wiki/w/Advancement/Conditions/location?direction=next&oldid=3215528) |
+
+    If `predicate` is omitted, the condition always passes and only the offset takes effect.
 
 ??? example
 
@@ -153,7 +155,7 @@ Checks if a `location_check` predicate is passed.
 
 !!! note
 
-    Fluid state predicate is not supported yet. (because I am lazy)
+    Fluid state predicate is supported when the condition is tested on the server side. However, it cannot be previewed in the recipe viewer's tooltip on the client side, so it is displayed as unknown there.
 
 ### Item Cooldown Check
 
@@ -194,7 +196,9 @@ Checks if world is in any of the listed difficulties.
 
         ```yaml
         type: difficulty
-        difficulty: peaceful
+        difficulty:
+        - peaceful
+        - easy
         ```
 
     === "JSON"
@@ -202,7 +206,10 @@ Checks if world is in any of the listed difficulties.
         ```json
         {
             "type": "difficulty",
-            "difficulty": "peaceful"
+            "difficulty": [
+                "peaceful",
+                "easy"
+            ]
         }
         ```
 
@@ -210,18 +217,18 @@ Checks if world is in any of the listed difficulties.
 
 ### Time Check
 
-Compares the current game time (the age of the world in game ticks) against given values.
+Compares the current total tick count of a world clock against given values.
 
 !!! note "Format"
 
     | Name   | Description                                                                            | Type / Literal                          |
     | ------ | -------------------------------------------------------------------------------------- | --------------------------------------- |
     | type   | type                                                                                   | "time"                                  |
-    | value  | the time                                                                               | [IntBounds](general-types.md#intbounds) |
     | clock  | [world clock](https://minecraft.wiki/w/World_Clock) id. in most cases, use "overworld" | string                                  |
-    | period | see wiki ^optional^                                                                    | int                                     |
+    | value  | the time range. both bounds are required and must be constants                         | int \| [IntBounds](general-types.md#intbounds) |
+    | period | the time is taken modulo this value ^optional^                                         | long                                    |
 
-    See [Minecraft Wiki](https://minecraft.wiki/w/Predicate). Only supports constant value.
+    Only constant bounds are supported. Ranges with a single bound or random number providers will fail to parse. In most cases, available clocks are "overworld" and "the_end".
 
 ??? example
 
@@ -229,6 +236,7 @@ Compares the current game time (the age of the world in game ticks) against give
 
         ```yaml
         type: time
+        clock: overworld
         value:
           min: 0
           max: 20
@@ -240,6 +248,7 @@ Compares the current game time (the age of the world in game ticks) against give
         ```json
         {
             "type": "time",
+            "clock": "overworld",
             "value": {
                 "min": 0,
                 "max": 20
@@ -290,8 +299,7 @@ Checks if entity's is in a range.
 
         ```yaml
         type: lychee:block_interacting
-        item_in:
-          item: shears
+        item_in: shears
         block_in: pumpkin
         contextual:
           type: entity_health
@@ -308,9 +316,7 @@ Checks if entity's is in a range.
         ```json
         {
             "type": "lychee:block_interacting",
-            "item_in": {
-                "item": "shears"
-            },
+            "item_in": "shears",
             "block_in": "pumpkin",
             "contextual": {
                 "type": "entity_health",
@@ -351,7 +357,11 @@ Checks the direction that being interacted. Only works for interaction recipes.
     | type      | type        | "direction"    |
     | direction | direction   | string         |
 
-    Allowed value for "direction": "up", "down", "north", "south", "east", "west", "side", "forward"
+    Allowed value for "direction": "up", "down", "north", "south", "east", "west", "sides", "forward", "axis"
+
+    "sides" matches all horizontal directions. "forward" and "axis" compare the direction with the interacted block's facing/axis property.
+
+    This condition only works in interaction recipes ("lychee:block_interacting" and "lychee:block_clicking"). It always fails in other recipe types.
 
 ### Parameter Check
 
@@ -365,6 +375,8 @@ Checks if a parameter exists in the context.
     | key    | parameter name                                                                                      | string         |
     | loot   | loot parameter name ^optional^                                                                      | string         |
     | create | create the parameter if it can be created from other parameters ^optional^{ title="default: true" } | true \| false  |
+
+    `loot` can only be used when `key` is "loot_params".
 
 ??? example
 
@@ -397,5 +409,40 @@ Checks the sky darken level.
     | Name              | Description                                                                    | Type / Literal                          |
     | ----------------- | ------------------------------------------------------------------------------ | --------------------------------------- |
     | type              | type                                                                           | "sky_darken"                            |
-    | value             | value                                                                          | [IntBounds](general-types.md#intbounds) |
-    | require_sky_light | the location must be able to see the sky ^optional^{ title: "default: false" } | true \| false                           |
+    | value             | value (0–11)                                                                   | [IntBounds](general-types.md#intbounds) |
+    | require_sky_light | requires the dimension to have sky light ^optional^{ title="default: false" }  | true \| false                           |
+
+### Custom Condition
+
+A condition whose behavior is defined by KubeJS. See [KubeJS Integration](kubejs.md#custom-condition).
+
+!!! note "Format"
+
+    | Name | Description                              | Type / Literal |
+    | ---- | ---------------------------------------- | -------------- |
+    | type | type                                     | "custom"       |
+    | id   | the custom condition id                  | string         |
+    | data | custom properties ^optional^             | dictionary     |
+
+??? example
+
+    ===! "YAML"
+
+        ```yaml
+        type: custom
+        id: is_item_damaged
+        data:
+          target: /item_in/0
+        ```
+
+    === "JSON"
+
+        ```json
+        {
+            "type": "custom",
+            "id": "is_item_damaged",
+            "data": {
+                "target": "/item_in/0"
+            }
+        }
+        ```

@@ -8,11 +8,16 @@ You can add post-actions to a Lychee's recipe, and they will be executed after t
 
 | Name | Description                                                          | Type / Literal                                                                                     |
 | ---- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| type | type                                                                 | string                                                                                             |
+| type | type ^optional^{ title="default: &quot;if&quot;" }                   | string                                                                                             |
 | if   | contextual conditions ^optional^                                     | [ContextualCondition](contextual-condition.md) \| [ContextualCondition](contextual-condition.md)[] |
 | hide | hide this action in JEI/REI/EMI ^optional^{ title="default: false" } | true \| false                                                                                      |
 | icon | sprite icon location ^optional^                                      | string                                                                                             |
+| name | custom display name in recipe viewers ^optional^                     | string \| TextComponent                                                                            |
 |      | additional properties...                                             |                                                                                                    |
+
+If `type` is omitted, the action is parsed as an ["if" action](#if-else-statement). The conditions field accepts `if` (preferred) or its old alias `contextual`.
+
+Action ids use the `minecraft` namespace, so write `"type": "drop_item"` instead of `"type": "lychee:drop_item"`.
 
 ## Basic Shorthand Format
 
@@ -33,7 +38,13 @@ Post-actions can be defined using a shorthand string:
 ### Available Options
 
 - `/hide` - Hide this action in JEI/REI/EMI.
-- `/<number>` - Add a chance for this action to be executed. For example, `/0.5` = 50% chance.
+- `/<number>` - Add a chance for this action to be executed. For example, `/0.5` = 50% chance. The number must be greater than 0 and less than 1, and can only be used once per action.
+
+Options must follow the action's arguments with no spaces, connected by `/`, for example `"run \"say hi\" /hide/0.5"`.
+
+Only some actions have a dedicated shorthand syntax: `drop`, `place`, `run`, `execute`, `delay`, `set_block`, `move`, `add_item_cooldown`, `copy_component`, `remove_component`. Other actions can be written as just the type id when all of their fields are optional, such as `damage_item`, `prevent_default`, `exit` or `move_towards_face`.
+
+The shorthand syntax does not support item components in brackets, so `drop diamond_sword[damage=1]` will fail. Use the JSON format instead.
 
 ## Entity-related Actions
 
@@ -51,8 +62,10 @@ Spawns an item entity on the ground.
     | ---------- | -------------------------------------------- | ------------------- |
     | type       | type                                         | "drop_item"         |
     | id         | the item resource id                         | string (Identifier) |
-    | count      | item amount ^optional^{ title="default: 1" } | int                 |
+    | count      | item amount ^optional^{ title="default: 1" } | int (> 0)           |
     | components | item components ^optional^                   | dictionary          |
+
+    The `id` field also accepts the item argument syntax, e.g. `"minecraft:diamond_sword[damage=5]"`. In that case the `components` field must not be specified. `id: "minecraft:air"` is not allowed.
 
 ??? example
 
@@ -94,8 +107,8 @@ Spawns experience orbs.
 
     | Name | Description | Type / Literal |
     | ---- | ----------- | -------------- |
-    | type | type        | "drop_xp"      |
-    | xp   | amount      | int            |
+    | type | type           | "drop_xp"      |
+    | xp   | amount (> 0)   | int            |
 
 ### Set Falling Block's Block
 
@@ -111,8 +124,8 @@ This action is not [repeatable](concepts.md#repeatability).
 
     | Name  | Description         | Type / Literal                                    |
     | ----- | ------------------- | ------------------------------------------------- |
-    | type  | type                | "set_block"                                       |
-    | block | the block being set | [BlockPredicate](general-types.md#blockpredicate) |
+    | type  | type                                                              | "set_block"                                       |
+    | block | the block being set ^optional^{ title="default: &quot;*&quot;" }  | [BlockPredicate](general-types.md#blockpredicate) |
 
 ## Block-related Actions
 
@@ -258,6 +271,39 @@ Cycles a property's value in a block-state.
     | offsetZ  | offsets to location ^optional^                             | int                                               |
     | reversed | cycle in reversed order ^optional^{title="default: false"} | true \| false                                     |
 
+### Insert Item
+
+Inserts an item into the item container of the interacted block, such as a chest.
+
+This action is not [repeatable](concepts.md#repeatability).
+
+!!! note "Format"
+
+    | Name         | Description                                                                     | Type / Literal                        |
+    | ------------ | ------------------------------------------------------------------------------- | ------------------------------------- |
+    | type         | type                                                                            | "insert_item"                         |
+    | item         | the item to insert                                                              | [ItemStack](general-types.md#itemstack) |
+    | from         | the source slot to take items from                                             | JSON pointer or `default`             |
+    | drop_if_fail | drop the items that could not be inserted ^optional^{ title="default: true" }   | true \| false                         |
+
+    Exactly one of `item` and `from` must be specified. When `from` is used, the items are taken from the recipe's input.
+
+### Extract Item
+
+Extracts items from the item container of the interacted block.
+
+This action is not [repeatable](concepts.md#repeatability).
+
+!!! note "Format"
+
+    | Name  | Description                                                          | Type / Literal |
+    | ----- | -------------------------------------------------------------------- | -------------- |
+    | type  | type                                                                 | "extract_item" |
+    | item  | the item predicate to match. e.g. `{"items": "minecraft:diamond"}`   | ItemPredicate  |
+    | count | the maximum number of items to extract ^optional^{ title="default: 1" } | int (> 0)   |
+
+    If the container does not have enough matching items, only the available amount is extracted. The extracted items are consumed and will not be dropped.
+
 ## Item-related Actions
 
 ### Damage Item
@@ -276,23 +322,45 @@ This action is not [repeatable](concepts.md#repeatability).
     | ------ | ----------------------------------------------------- | ------------------------------------------- |
     | type   | type                                                  | "damage_item"                               |
     | damage | damage ^optional^{ title="default: 1" }               | int                                         |
-    | target | target items ^optional^{ title="default: all items" } | [JsonPointer](general-types.md#jsonpointer) |
+    | target | target items ^optional^{ title="default: &quot;default&quot;" } | JSON pointer or `default`         |
 
 ### Set Item
 
-Replaces the inputs or the results.
+Replaces the input items with the given item. The original items are consumed and the output items are put back into the same slots. If the output does not fit, the leftovers are given to the player or dropped on the ground.
 
-This action is not [repeatable](concepts.md#repeatability).
+This action is [repeatable](concepts.md#repeatability). The amount of consumed and produced items is multiplied by the repeat count.
 
 !!! note "Format"
 
-    | Name       | Description                | Type / Literal                              |
-    | ---------- | -------------------------- | ------------------------------------------- |
-    | type       | type                       | "set_item"                                  |
-    | target     | target items ^optional^    | [JsonPointer](general-types.md#jsonpointer) |
-    | id         | the item resource id       | string (Identifier)                         |
-    | count      | item amount ^optional^     | int                                         |
-    | components | item components ^optional^ | dictionary                                  |
+    | Name       | Description                                          | Type / Literal                        |
+    | ---------- | ---------------------------------------------------- | ------------------------------------- |
+    | type       | type                                                 | "set_item"                            |
+    | target     | target items ^optional^{ title="default: &quot;/item_in&quot;" } | JSON pointer or `default`  |
+    | id         | the item resource id                                 | string (Identifier)                   |
+    | count      | item amount ^optional^{ title="default: 1" }         | int (> 0)                             |
+    | components | item components ^optional^                           | dictionary                            |
+
+    Use `"id": "minecraft:air"` to clear the target slot. The action is hidden in recipe viewers when set to air.
+
+??? example
+
+    Replaces the input diamond with a golden apple:
+
+    ===! "YAML"
+
+        ```yaml
+        type: set_item
+        id: golden_apple
+        ```
+
+    === "JSON"
+
+        ```json
+        {
+            "type": "set_item",
+            "id": "golden_apple"
+        }
+        ```
 
 ### Add Item Cooldown
 
@@ -304,11 +372,13 @@ Adds item cooldown to an item, just like the cooldown when you use an ender pear
 
 ??? note "Format"
 
-    | Name | Description                                                                   | Type / Literal      |
-    | ---- | ----------------------------------------------------------------------------- | ------------------- |
-    | type | type                                                                          | "add_item_cooldown" |
-    | s    | seconds                                                                       | number              |
-    | item | the item resource id ^optional^{ title="default: the item in player's hand" } | string (Identifier) |
+    | Name | Description                                                                              | Type / Literal      |
+    | ---- | ---------------------------------------------------------------------------------------- | ------------------- |
+    | type | type                                                                                     | "add_item_cooldown" |
+    | s    | seconds (must be greater than 0)                                                         | number              |
+    | item | the item resource id ^optional^{ title="default: the first input item of the recipe" }  | string (Identifier) |
+
+    The cooldown duration is `s × 20 × repeat count` ticks.
 
 ### Copy Component
 
@@ -322,12 +392,14 @@ This action is not [repeatable](concepts.md#repeatability).
 
 !!! note "Format"
 
-    | Name      | Description                                                            | Type / Literal                              |
-    | --------- | ---------------------------------------------------------------------- | ------------------------------------------- |
-    | type      | type                                                                   | "copy_component"                            |
-    | component | the component id to be copied                                          | string \| string[]                          |
-    | source    | the source item ^optional^ { title="default: &quot;/item_in/0&quot;" } | [JsonPointer](general-types.md#jsonpointer) |
-    | target    | the target item ^optional^ { title="default: &quot;/item_out&quot;" }  | [JsonPointer](general-types.md#jsonpointer) |
+    | Name      | Description                                                              | Type / Literal                              |
+    | --------- | ------------------------------------------------------------------------ | ------------------------------------------- |
+    | type      | type                                                                     | "copy_component"                            |
+    | component | the component id to be copied, or "\*" for all components                | string \| string[]                          |
+    | source    | the source item ^optional^ { title="default: &quot;/item_in/0&quot;" }   | JSON pointer or `default`                   |
+    | target    | the target item ^optional^ { title="default: &quot;/item_out&quot;" }    | JSON pointer or `default`                   |
+
+    The shorthand format can only read unquoted words without `:` or `*`, so only components in the `minecraft` namespace can be used with it. Use the JSON format for other components or `*`.
 
 ### Remove Component
 
@@ -341,11 +413,13 @@ This action is not [repeatable](concepts.md#repeatability).
 
 !!! note "Format"
 
-    | Name      | Description                                                           | Type / Literal                              |
-    | --------- | --------------------------------------------------------------------- | ------------------------------------------- |
-    | type      | type                                                                  | "remove_component"                          |
-    | component | the component id to be removed                                        | string \| string[]                          |
-    | target    | the target item ^optional^ { title="default: &quot;/item_out&quot;" } | [JsonPointer](general-types.md#jsonpointer) |
+    | Name      | Description                                                              | Type / Literal                              |
+    | --------- | ------------------------------------------------------------------------ | ------------------------------------------- |
+    | type      | type                                                                     | "remove_component"                          |
+    | component | the component id to be removed, or "\*" for all components               | string \| string[]                          |
+    | target    | the target item ^optional^ { title="default: &quot;/item_out&quot;" }    | JSON pointer or `default`                   |
+
+    The shorthand format can only read unquoted words without `:` or `*`, so only components in the `minecraft` namespace can be used with it. Use the JSON format for other components or `*`.
 
 ### Copy Durability
 
@@ -358,9 +432,9 @@ This action is not [repeatable](concepts.md#repeatability).
     | Name   | Description                                                                                                                                                                           | Type / Literal                              |
     | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
     | type   | type                                                                                                                                                                                  | "copy_durability"                           |
-    | source | the source item ^optional^ { title="default: &quot;/item_in/0&quot;" }                                                                                                                | [JsonPointer](general-types.md#jsonpointer) |
-    | target | the target item ^optional^ { title="default: &quot;/item_out&quot;" }                                                                                                                 | [JsonPointer](general-types.md#jsonpointer) |
-    | bonus  | extra durability factor. For example, if the source item has 50% durability and the bonus factor is -0.5, the target item will have 24% durability. ^optional^ { title="default: 0" } | number                                      |
+    | source | the source item ^optional^ { title="default: &quot;/item_in/0&quot;" }                                                                                                                | JSON pointer or `default`                   |
+    | target | the target item ^optional^ { title="default: &quot;/item_out&quot;" }                                                                                                                 | JSON pointer or `default`                   |
+    | bonus  | extra durability factor, in range -1 to 999. For example, if the source item has 50% durability and the bonus factor is -0.5, the target item will have 25% durability. ^optional^ { title="default: 0" } | number                                      |
 
 ## Control Flow Actions
 
@@ -390,8 +464,8 @@ Waits for several seconds, then execute the following actions.
 
     | Name | Description | Type / Literal |
     | ---- | ----------- | -------------- |
-    | type | type        | "delay"        |
-    | s    | seconds     | number         |
+    | type | type                       | "delay"        |
+    | s    | seconds (must be > 0)      | number         |
 
 !!! note
 
@@ -417,14 +491,16 @@ Randomly selects entries from an action list to apply. Similar to loot table.
 
 !!! note "Format"
 
-    | Name         | Description                                          | Type / Literal                          |
-    | ------------ | ---------------------------------------------------- | --------------------------------------- |
-    | type         | type                                                 | "random"                                |
-    | rolls        | specifies the number of rolls on the pool ^optional^ | [IntBounds](general-types.md#intbounds) |
-    | entries      | a list of actions that can be applied                | WeightedPostAction[]                    |
-    | empty_weight | ^optional^{ title="default: 0" }                     | int                                     |
+    | Name         | Description                                                    | Type / Literal                          |
+    | ------------ | -------------------------------------------------------------- | --------------------------------------- |
+    | type         | type                                                           | "random"                                |
+    | rolls        | specifies the number of rolls on the pool ^optional^{ title="default: 1" } | [IntBounds](general-types.md#intbounds) |
+    | entries      | a non-empty list of actions that can be applied                | WeightedPostAction[]                    |
+    | empty_weight | ^optional^{ title="default: 0" }                               | int                                     |
 
-    The format of `WeightedPostAction` is just like a normal PostAction, but you can add a `weight` entry to it to decide how often this action is chosen out of all the actions.
+    The format of `WeightedPostAction` is just like a normal PostAction, but you can add a `weight` entry to it to decide how often this action is chosen out of all the actions. The weight must be a positive integer and defaults to 1.
+
+    Entries whose conditions are not met are removed from the pool before selecting, and the remaining weights are normalized again.
 
 ??? example
 
@@ -487,9 +563,11 @@ Executes a list of actions if the contextual conditions are met or not.
 
     | Name | Description                                                               | Type / Literal                                                 |
     | ---- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-    | type | type                                                                      | "if"                                                           |
+    | type | type ^optional^                                                           | "if"                                                           |
     | then | a list of actions to be executed if the conditions are met ^optional^     | [PostAction](post-action.md) \| [PostAction](post-action.md)[] |
     | else | a list of actions to be executed if the conditions are not met ^optional^ | [PostAction](post-action.md) \| [PostAction](post-action.md)[] |
+
+    `then` and `else` cannot both be empty. When `type` is omitted, the action is parsed as an `if` action, so the conditions can be placed directly in the action object.
 
 ## Position Anchor Actions
 
@@ -499,7 +577,7 @@ Moves the anchored position in the context.
 
 !!! note "Shorthand Format"
 
-    `move <x: int> <y: int> <z: int>`
+    `move <x: number> <y: number> <z: number>`
 
 ??? note "Format"
 
@@ -509,7 +587,7 @@ Moves the anchored position in the context.
     | offset | the distance to move           | number\[3]     |
     | with   | block property name ^optional^ | string         |
 
-    You can use `with` to rotate the offset according to the facing of the current block. When `with` is set, the offset will be rotated from "up".
+    You can use `with` to rotate the offset according to a block property of the current block. It must be a property whose values are directions (e.g. `facing`). When `with` is set, the offset will be rotated from "up".
 
 ### Move towards Face
 
@@ -540,6 +618,8 @@ Executes a command.
     | type    | type                                                                     | "execute"      |
     | command | the command to run                                                       | string         |
     | repeat  | execute commands by repetition count ^optional^{ title="default: true" } | true \| false  |
+
+    The shorthand format always uses `repeat: false`, so the command is executed only once no matter how many times the recipe repeats.
 
 ??? example
 
@@ -581,18 +661,65 @@ Executes a command.
 
 Creates an explosion at where the interaction occurs.
 
+The explosion radius and knockback multiplier can be a simple number, or a [LevelBasedValue](https://minecraft.wiki/w/Enchantment_definition#Value_effects) whose level is the repeat count. The default radius is 4 per repeat count.
+
 !!! note "Format"
 
-    | Name              | Description                                                                                   | Type / Literal                              |
-    | ----------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
-    | type              | type                                                                                          | "explode"                                   |
-    | offsetX           | offsets to location ^optional^                                                                | int                                         |
-    | offsetY           | offsets to location ^optional^                                                                | int                                         |
-    | offsetZ           | offsets to location ^optional^                                                                | int                                         |
-    | fire              | set fire. false by default ^optional^                                                         | true \| false                               |
-    | block_interaction | whether break blocks or not. "destroy" by default ^optional^                                  | "keep" \| "destroy" \| "destroy_with_decay" |
-    | radius            | the base radius of the explosion. 4 by default ^optional^                                     | number                                      |
-    | radius_step       | the radius step according to how many times the recipe can be done. 0.5 by default ^optional^ | number                                      |
+    | Name                | Description                                                                                                   | Type / Literal                                   |
+    | ------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+    | type                | type                                                                                                          | "explode"                                        |
+    | offset              | offsets to location ^optional^{ title="default: [0, 0, 0]" }                                                 | number\[3]                                       |
+    | radius              | the base radius of the explosion ^optional^{ title="default: 4 per repeat count" }                            | number \| LevelBasedValue                        |
+    | create_fire         | set fire. `fire` is accepted as an alias ^optional^{ title="default: false" }                                 | true \| false                                    |
+    | block_interaction   | how the explosion interacts with blocks ^optional^{ title="default: &quot;block&quot;" }                      | "none" \| "block" \| "mob" \| "tnt" \| "trigger" |
+    | attribute_to_entity | attribute the explosion to the interacting entity ^optional^{ title="default: true" }                         | true \| false                                    |
+    | damage_type         | the damage type of the explosion ^optional^                                                                   | string (Identifier)                              |
+    | knockback_multiplier | the knockback multiplier ^optional^                                                                          | LevelBasedValue                                  |
+    | immune_blocks       | blocks that are immune to the explosion ^optional^                                                            | string \| string[]                               |
+    | small_particle      | the particle of a small explosion ^optional^{ title="default: &quot;explosion&quot;" }                        | string (Identifier)                              |
+    | large_particle      | the particle of a large explosion ^optional^{ title="default: &quot;explosion_emitter&quot;" }                | string (Identifier)                              |
+    | block_particles     | the particles spawned on destroyed blocks ^optional^. each entry has `data` (explosion particle info) and `weight` | object[]                              |
+    | sound               | the explosion sound ^optional^{ title="default: &quot;minecraft:entity.generic.explode&quot;" }               | string (Identifier)                              |
+
+??? example
+
+    ===! "YAML"
+
+        ```yaml
+        type: explode
+        offset:
+        - 0
+        - -1
+        - 0
+        radius:
+          type: minecraft:linear
+          base: 4
+          per_level_above_first: 0.5
+        create_fire: true
+        block_interaction: block
+        attribute_to_entity: false
+        damage_type: minecraft:player_attack
+        immune_blocks: '#minecraft:impermeable'
+        ```
+
+    === "JSON"
+
+        ```json
+        {
+            "type": "explode",
+            "offset": [0, -1, 0],
+            "radius": {
+                "type": "minecraft:linear",
+                "base": 4,
+                "per_level_above_first": 0.5
+            },
+            "create_fire": true,
+            "block_interaction": "block",
+            "attribute_to_entity": false,
+            "damage_type": "minecraft:player_attack",
+            "immune_blocks": "#minecraft:impermeable"
+        }
+        ```
 
 ### Set Falling Anvil Damage Chance
 
@@ -605,4 +732,19 @@ on the falling height.
     | ------ | ---------------------- | --------------------- |
     | type   | type                   | "anvil_damage_chance" |
     | chance | chance between 0 and 1 | number                |
+
+### Custom Action
+
+An action whose behavior is defined by KubeJS. See [KubeJS Integration](kubejs.md#custom-action).
+
+!!! note "Format"
+
+    | Name           | Description                                                            | Type / Literal |
+    | -------------- | ---------------------------------------------------------------------- | -------------- |
+    | type           | type                                                                   | "custom"       |
+    | id             | the custom action id                                                   | string         |
+    | data           | custom properties ^optional^{ title="default: {}" }                    | dictionary     |
+    | repeatable     | whether this action can be bulk-processed ^optional^{ title="default: true" } | true \| false |
+    | preventSync    | do not sync this action to the client ^optional^{ title="default: false" } | true \| false |
+    | allowClientRun | allow this action to run on the client side ^optional^{ title="default: true" } | true \| false |
     

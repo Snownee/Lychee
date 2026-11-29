@@ -16,17 +16,29 @@ An ingredient is a predicate of ItemStack.
 
 ??? note "Format"
 
-    Checks if item id matches:
+    An ingredient can be an item id:
 
-    | Name | Description      | Type / Literal      |
-    | ---- | ---------------- | ------------------- |
-    | item | item resource id | string (Identifier) |
+    ```json
+    "minecraft:stone"
+    ```
 
-    Checks if item has the tag:
+    An array of item ids:
 
-    | Name | Description  | Type / Literal |
-    | ---- | ------------ | -------------- |
-    | tag  | the item tag | string         |
+    ```json
+    ["minecraft:stone", "minecraft:dirt"]
+    ```
+
+    Or an item tag:
+
+    ```json
+    "#minecraft:logs"
+    ```
+
+    A tag can also be mixed with item ids in an array:
+
+    ```json
+    ["minecraft:stone", "#minecraft:logs"]
+    ```
 
     If you want to specify a modded item or tag, you need to write down the namespace at start, for example "namespace:name"
 
@@ -36,12 +48,12 @@ An ingredient is a predicate of ItemStack.
 
     === "NeoForge"
 
-        | Name | Description              | Type / Literal |
-        | ---- | ------------------------ | -------------- |
-        | type | ingredient type          | string         |
-        |      | additional properties... |                |
+        | Name                     | Description              | Type / Literal |
+        | ------------------------ | ------------------------ | -------------- |
+        | neoforge:ingredient_type | ingredient type          | string         |
+        |                          | additional properties... |                |
 
-        You can use NeoForge's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://docs.neoforged.net/docs/1.21.1/resources/server/recipes/ingredients)
+        You can use NeoForge's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://docs.neoforged.net/docs/resources/server/recipes/ingredients)
 
     === "Fabric"
 
@@ -50,7 +62,7 @@ An ingredient is a predicate of ItemStack.
         | fabric:type | ingredient type          | string         |
         |             | additional properties... |                |
 
-        You can use Fabric's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://github.com/FabricMC/fabric/blob/1.20.6/fabric-recipe-api-v1/src/main/java/net/fabricmc/fabric/api/recipe/v1/ingredient/DefaultCustomIngredients.java)
+        You can use Fabric's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://wiki.fabricmc.net/documentation:fabric_recipe_api)
 
 ## SizedIngredient
 
@@ -99,11 +111,13 @@ A BlockPredicate is a predicate of an in-world block. It can also be used to rep
 
     A BlockPredicate can be either a simple string or a dictionary:
 
-    | Name   | Description                                                                             | Type / Literal                                        |
-    | ------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-    | blocks | one or more block(s) (an ID, or a tag with `#`, or an array containing IDs). ^optional^ | string \| string[]                                    |
-    | nbt    | the block nbt ^optional^                                                                | string                                                |
-    | state  | a map of block property names to values ^optional^                                      | [StatePropertiesPredicate](#statepropertiespredicate) |
+    | Name       | Description                                                                             | Type / Literal                                        |
+    | ---------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+    | blocks     | one or more block(s) (an ID, or a tag with `#`, or an array containing IDs). ^optional^ | string \| string[]                                    |
+    | nbt        | the block entity nbt ^optional^                                                         | string                                                |
+    | state      | a map of block property names to values ^optional^                                      | [StatePropertiesPredicate](#statepropertiespredicate) |
+    | components | exact block entity component values ^optional^                                          | dictionary                                            |
+    | predicates | block entity component predicates ^optional^                                            | dictionary                                            |
 
 ??? example
 
@@ -124,7 +138,7 @@ A BlockPredicate is a predicate of an in-world block. It can also be used to rep
 
 ## StatePropertiesPredicate
 
-A BlockPredicate is a predicate of StateDefinition.
+A StatePropertiesPredicate is a constraint on the properties of a block state. Note that Lychee's BlockPredicate uses this type for its `state` field.
 
 !!! note "Format"
 
@@ -159,7 +173,7 @@ Describes a inclusive range for integers.
     | min  | minimum value ^optional^{ title="default: -infinity" } | int            |
     | max  | maximum value ^optional^{ title="default: +infinity" } | int            |
 
-    IntBounds can also be a simple `int` to represent [n, n].
+    IntBounds is a friendly name of the vanilla `MinMaxBounds.Ints`. `min` must not be greater than `max`. IntBounds can also be a simple `int` to represent [n, n].
 
 ## DoubleBounds
 
@@ -172,7 +186,7 @@ Describes a inclusive range for doubles.
     | min  | minimum value ^optional^{ title="default: -infinity" } | number         |
     | max  | maximum value ^optional^{ title="default: +infinity" } | number         |
 
-    DoubleBounds can also be a simple `number` to represent [n, n].
+    DoubleBounds is a friendly name of the vanilla `MinMaxBounds.Doubles`. `min` must not be greater than `max`. DoubleBounds can also be a simple `number` to represent [n, n].
 
 ## ItemStack
 
@@ -182,6 +196,16 @@ An ItemStack is an item with its count and components.
 
     `<item_id>`(single item) or `<count>x <item_id>`(multiple items)
 
+??? note "Format"
+
+    | Name       | Description                                  | Type / Literal      |
+    | ---------- | -------------------------------------------- | ------------------- |
+    | id         | the item resource id                         | string (Identifier) |
+    | count      | item amount ^optional^{ title="default: 1" } | int (> 0)           |
+    | components | item components ^optional^                   | dictionary          |
+
+    The `id` field also accepts the item argument syntax, e.g. `"3x diamond"` or `"diamond[item_name=ComponentTest]"`. In that case the `components` field must not be specified.
+
 ??? example
 
     ```json
@@ -190,7 +214,7 @@ An ItemStack is an item with its count and components.
 
     ```json
     {
-        "item": "diamond",
+        "id": "diamond",
         "count": 3,
         "components": {
             "item_name": "ComponentTest"
@@ -198,12 +222,12 @@ An ItemStack is an item with its count and components.
     }
     ```
 
-    or in shorthand form:
+    The `id` field can also include components in the item argument syntax:
 
     ```json
     {
-    "item": "diamond[item_name=ComponentTest]",
-    "count": 3
+        "id": "diamond[item_name=ComponentTest]",
+        "count": 3
     }
     ```
 
