@@ -19,7 +19,6 @@
 		"ReloadableServerResourcesMixin",
 		"SimpleJsonResourceReloadListenerMixin",
 		"action.MarkerMixin",
-		"particles.PointedDripstoneBlockAccess",
 		"particles.PointedDripstoneBlockMixin",
 		"predicates.LocationPredicate$BuilderAccess",
 		"predicates.PositionPredicateAccess",

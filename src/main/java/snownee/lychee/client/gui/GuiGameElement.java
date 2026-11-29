@@ -22,9 +22,8 @@ import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -43,8 +42,6 @@ import snownee.lychee.util.VecHelper;
 
 public class GuiGameElement {
 	public static final RenderStateDataKey<Lighting.Entry> CUSTOM_LIGHTING = RenderStateDataKey.create();
-	public static final RenderStateDataKey<Unit> DRAW_FLUID_STATE = RenderStateDataKey.create();
-	public static final ThreadLocal<@Nullable Unit> DRAW_FLUID_STATE_FLAG = new ThreadLocal<>();
 
 	public static Quaternionf createBlockRotation() {
 		return new Quaternionf().rotateXYZ(200 * 0.01745329251F, -20 * 0.01745329251F, 0);
@@ -141,16 +138,12 @@ public class GuiGameElement {
 			if (blockState != null) {
 				withRotationOffset(VecHelper.getCenterOf(BlockPos.ZERO));
 				renderState = new BlockDisplayEntityRenderState();
-				renderState.entityType = EntityType.BLOCK_DISPLAY;
+				renderState.entityType = EntityTypes.BLOCK_DISPLAY;
 				renderState.renderState = createFreshRenderState();
 				renderState.setData(CUSTOM_LIGHTING, Lighting.Entry.ITEMS_FLAT);
 
-				if (!blockState.getFluidState().isEmpty()) {
-					renderState.setData(DRAW_FLUID_STATE, Unit.INSTANCE);
-				}
-
 				this.blockState = this.blockState.rotate(Rotation.CLOCKWISE_180);
-				Minecraft.getInstance().blockModelResolver.update(
+				Minecraft.getInstance().getEntityRenderDispatcher().blockModelResolver.update(
 						renderState.blockModel,
 						this.blockState,
 						BlockDisplayContext.create());

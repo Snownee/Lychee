@@ -26,7 +26,7 @@ public final class LightningSparkField extends ParticleField {
 	private static final float SPARK_SPEED = 0.25F;
 	private static final Identifier GLOW = ParticleSprites.id("glow");
 	private static final Identifier[] GLOW_SPRITES = {GLOW};
-	private static final BlockState ROD = Blocks.LIGHTNING_ROD.defaultBlockState();
+	private static final BlockState ROD = Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState();
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
 	private BlockState rod = AIR;

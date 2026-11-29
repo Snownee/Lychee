@@ -7,7 +7,7 @@ import org.joml.Vector3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import snownee.lychee.RecipeTypes;
 import snownee.lychee.client.gui.GuiGameElement;
 import snownee.lychee.client.gui.RenderElement;
@@ -30,7 +30,7 @@ public class ItemExplodingRecipeCategory extends ItemShapelessRecipeCategory<Ite
 
 	public ItemExplodingRecipeCategory() {
 		super(RecipeTypes.ITEM_EXPLODING);
-		tnt.entityType = EntityType.TNT;
+		tnt.entityType = EntityTypes.TNT;
 	}
 
 	@Override
@@ -47,7 +47,7 @@ public class ItemExplodingRecipeCategory extends ItemShapelessRecipeCategory<Ite
 									.withSize(width, height),
 							$ -> {
 								Minecraft minecraft = Minecraft.getInstance();
-								minecraft.blockModelResolver.update(
+								minecraft.getEntityRenderDispatcher().blockModelResolver.update(
 										tnt.blockState,
 										BlockPredicateExtensions.anyBlockState(recipeHolder.value().displayTNT()),
 										BlockDisplayContext.create());

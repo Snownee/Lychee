@@ -2,7 +2,7 @@ package snownee.lychee.util.predicates;
 
 import java.util.Optional;
 
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 
 public class PropertiesPredicateExtensions {
 

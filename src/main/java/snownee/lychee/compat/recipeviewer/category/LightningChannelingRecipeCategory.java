@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.LightningBoltRenderState;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +26,7 @@ public class LightningChannelingRecipeCategory extends ItemShapelessRecipeCatego
 
 	public LightningChannelingRecipeCategory() {
 		super(RecipeTypes.LIGHTNING_CHANNELING);
-		lightningBolt.entityType = EntityType.LIGHTNING_BOLT;
+		lightningBolt.entityType = EntityTypes.LIGHTNING_BOLT;
 	}
 
 	@Override
@@ -66,7 +66,7 @@ public class LightningChannelingRecipeCategory extends ItemShapelessRecipeCatego
 						int time = Math.floorMod(
 								Objects.requireNonNull(Minecraft.getInstance().level).getGameTime(),
 								LightningSparkField.CYCLE_TICKS);
-						BlockState blockState = Blocks.LIGHTNING_ROD.defaultBlockState();
+						BlockState blockState = Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState();
 						if (time < LightningSparkField.STRIKE_TICKS) {
 							blockState = blockState.setValue(LightningRodBlock.POWERED, true);
 						}

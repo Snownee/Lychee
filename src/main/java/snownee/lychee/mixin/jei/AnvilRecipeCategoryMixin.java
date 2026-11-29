@@ -1,9 +1,7 @@
 package snownee.lychee.mixin.jei;
 
 import org.joml.Vector2f;
-import org.joml.Vector2fc;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,13 +16,13 @@ import snownee.lychee.compat.recipeviewer.jei.element.RenderElementAdapter;
 
 @Mixin(value = AnvilRecipeCategory.class, remap = false)
 public class AnvilRecipeCategoryMixin {
-	@Unique
-	private final Vector2fc lychee$infoPosition = new Vector2f(83, 18);
-
+	// The position cannot live in a mixin field initializer: JEI ships this category with a condensed constructor
+	// that reuses local slot 0, and mixin writes field initializers into the constructor, where slot 0 no longer
+	// holds "this" and the resulting putfield fails verification
 	@Inject(method = "createRecipeExtras*", at = @At("TAIL"))
 	private void onRecipeExtras(IRecipeExtrasBuilder builder, IJeiAnvilRecipe recipe, IFocusGroup focuses, CallbackInfo ci) {
 		if (recipe instanceof AnvilCraftingDisplay display && RvCategory.needInfo(display.recipeHolder().value())) {
-			builder.addWidget(new RenderElementAdapter(RvCategory.infoIcon(display.recipeHolder()).at(lychee$infoPosition)));
+			builder.addWidget(new RenderElementAdapter(RvCategory.infoIcon(display.recipeHolder()).at(new Vector2f(83, 18))));
 		}
 	}
 }

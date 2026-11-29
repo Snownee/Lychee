@@ -1,7 +1,7 @@
 type: lychee:entity_ticking
 entity:
-  type: player
-  equipment:
+  "minecraft:entity_type": player
+  "minecraft:equipment":
     head:
       items: netherite_helmet
     chest:

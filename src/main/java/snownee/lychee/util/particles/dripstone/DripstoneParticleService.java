@@ -14,11 +14,11 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.kiwi.loader.Platform;
 import snownee.lychee.Lychee;
 import snownee.lychee.RecipeTypes;
-import snownee.lychee.mixin.particles.PointedDripstoneBlockAccess;
 
 public class DripstoneParticleService {
 
@@ -75,8 +75,8 @@ public class DripstoneParticleService {
 
 	@Nullable
 	public static BlockState findBlockAboveStalactite(Level level, BlockPos pos, BlockState state) {
-		return PointedDripstoneBlockAccess
-				.callFindRootBlock(level, pos, state, 11)
+		return PointedDripstoneBlock
+				.findRootBlock(level, pos, state, 11)
 				.map(blockPos -> level.getBlockState(blockPos.above()))
 				.orElse(null);
 	}

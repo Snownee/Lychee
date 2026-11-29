@@ -40,7 +40,6 @@ public class EntityTickingRecipeType extends LycheeRecipeType<EntityTickingRecip
 		ListMultimap<EntityType<?>, RecipeHolder<EntityTickingRecipe>> map = ArrayListMultimap.create();
 		for (RecipeHolder<EntityTickingRecipe> recipe : recipes) {
 			recipe.value()
-					.predicate()
 					.entityType()
 					.map($ -> $.types().stream())
 					.orElseGet(Stream::empty)
@@ -75,7 +74,7 @@ public class EntityTickingRecipeType extends LycheeRecipeType<EntityTickingRecip
 			if (recipe.interval() > 1 && (entity.tickCount + 1) % recipe.interval() != 0) {
 				continue;
 			}
-			if (recipe.withoutTypePredicate().matches(level, entity.position(), entity) && recipe.test(context) && recipe.matches(
+			if (recipe.predicate().matches(level, entity.position(), entity) && recipe.test(context) && recipe.matches(
 					context,
 					level)) {
 				context.put(recipeHolder);

@@ -1,17 +1,21 @@
 package snownee.lychee.client.pip;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -22,12 +26,12 @@ import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.CardinalLighting;
@@ -46,8 +50,9 @@ import snownee.lychee.client.gui.GuiTintGetter;
 
 /**
  * Draws a whole {@link BlockVolume} into one offscreen texture, so a multi-block GUI element costs one PIP and one
- * render pass instead of one per block. The approach (fake {@link BlockAndTintGetter}, {@link ModelBlockRenderer} into
- * a shared buffer source, one texture shared by all blocks) follows SpaceFold's {@code VoxelRoomRenderer}.
+ * render pass instead of one per block. The approach (fake {@link BlockAndTintGetter}, {@link ModelBlockRenderer}
+ * submitting every quad as custom geometry, one texture shared by all blocks) follows SpaceFold's
+ * {@code VoxelRoomRenderer}.
  * <p>
  * Special models of non-model blocks are submitted through the game's feature render dispatcher, exactly like
  * {@code VoxelRoomRenderer} does. Block entities are not supported because a GUI volume only carries block states.
@@ -59,14 +64,10 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 	private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
 	private static final int LIGHT = 0xF000F0;
 
-	private final Vector3f scratch = new Vector3f();
+	private final Map<ChunkSectionLayer, List<Quad>> quadBatches = new EnumMap<>(ChunkSectionLayer.class);
 	private @Nullable ModelBlockRenderer blockRenderer;
 	private @Nullable BlockModelRenderState specialRenderState;
 	private @Nullable ContentKey cachedContentKey;
-
-	public VoxelElementRenderer(MultiBufferSource.BufferSource bufferSource) {
-		super(bufferSource);
-	}
 
 	@Override
 	public Class<VoxelElementRenderState> getRenderStateClass() {
@@ -79,10 +80,10 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 	}
 
 	@Override
-	protected void renderToTexture(VoxelElementRenderState state, PoseStack poseStack) {
+	protected void renderToTexture(VoxelElementRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
 		cachedContentKey = contentKey(state);
 		Minecraft minecraft = Minecraft.getInstance();
-		minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
+		minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_FLAT);
 		if (blockRenderer == null) {
 			blockRenderer = new ModelBlockRenderer(true, true, minecraft.getBlockColors());
 		}
@@ -96,18 +97,13 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 
 		BlockAndTintGetter blockGetter = new VolumeBlockGetter(volume);
 		BlockStateModelSet modelSet = minecraft.getModelManager().getBlockStateModelSet();
-		FeatureRenderDispatcher featureRenderDispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
-		SubmitNodeCollector collector = featureRenderDispatcher.getSubmitNodeStorage();
-		BlockQuadOutput output = (x, y, z, quad, instance) -> {
-			poseStack.pushPose();
-			poseStack.translate(x, y, z);
-			instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
-			bufferSource.getBuffer(renderType(quad.materialInfo().layer())).putBakedQuad(poseStack.last(), quad, instance);
-			poseStack.popPose();
-		};
+		// QuadInstance instances are reused by the model renderer for every quad, so the values have to be copied out
+		// of them before they can be submitted, since the custom geometry is only rendered after this method returns
+		BlockQuadOutput output = (x, y, z, quad, instance) -> quadBatches
+				.computeIfAbsent(quad.materialInfo().layer(), $ -> new ArrayList<>())
+				.add(new Quad(x, y, z, quad, copyInstance(instance)));
 
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		boolean anySpecial = false;
 		BlockModelLighter.enableCaching();
 		try {
 			for (int y = 0; y < volume.sizeY(); y++) {
@@ -130,7 +126,7 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 									modelSet.get(blockState),
 									blockState.getSeed(pos));
 						} else {
-							minecraft.blockModelResolver.update(specialRenderState, blockState, DISPLAY_CONTEXT);
+							minecraft.getEntityRenderDispatcher().blockModelResolver.update(specialRenderState, blockState, DISPLAY_CONTEXT);
 							if (specialRenderState.isEmpty()) {
 								continue;
 							}
@@ -138,7 +134,6 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 							poseStack.translate(x, y, z);
 							specialRenderState.submit(poseStack, collector, LIGHT, OverlayTexture.NO_OVERLAY, 0);
 							poseStack.popPose();
-							anySpecial = true;
 						}
 					}
 				}
@@ -146,10 +141,38 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 		} finally {
 			BlockModelLighter.clearCache();
 		}
-		if (anySpecial) {
-			featureRenderDispatcher.renderAllFeatures();
+
+		quadBatches.forEach((layer, quads) -> submitQuads(collector, poseStack, renderType(layer), quads));
+		quadBatches.clear();
+		renderParticles(volume, poseStack, collector);
+	}
+
+	private static QuadInstance copyInstance(QuadInstance instance) {
+		QuadInstance copy = new QuadInstance();
+		for (int i = 0; i < 4; i++) {
+			copy.setColor(i, instance.getColor(i));
+			copy.setLightCoords(i, instance.getLightCoords(i));
 		}
-		renderParticles(volume, poseStack);
+		copy.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+		return copy;
+	}
+
+	/**
+	 * Submits a batch of quads as one custom geometry, so all quads of a render type share one draw. The submitted
+	 * geometry is drawn later, which is why the per-quad offset is applied with a local {@link PoseStack} instead of the
+	 * volume's pose.
+	 */
+	private static void submitQuads(SubmitNodeCollector collector, PoseStack poseStack, RenderType renderType, List<Quad> quads) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
+			PoseStack local = new PoseStack();
+			local.last().set(pose);
+			for (Quad quad : quads) {
+				local.pushPose();
+				local.translate(quad.x(), quad.y(), quad.z());
+				consumer.putBakedQuad(local.last(), quad.quad(), quad.instance());
+				local.popPose();
+			}
+		});
 	}
 
 	/**
@@ -158,30 +181,32 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 	 * emitted in the view space of the picture-in-picture pass, which is why the sprite centers are transformed here
 	 * instead of pushing a translated pose: the pose is rotated, and a rotated quad would not face the camera.
 	 */
-	private void renderParticles(BlockVolume volume, PoseStack poseStack) {
+	private void renderParticles(BlockVolume volume, PoseStack poseStack, SubmitNodeCollector collector) {
 		List<BlockVolume.Particle> particles = volume.particles();
 		if (particles.isEmpty()) {
 			return;
 		}
-		var pose = poseStack.last().pose();
-		// the pose is a uniform scale, so the length of its X axis is the number of texture pixels per block
-		float pixelsPerBlock = Mth.sqrt(pose.m00() * pose.m00() + pose.m01() * pose.m01() + pose.m02() * pose.m02());
-		VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_PARTICLES));
-		for (BlockVolume.Particle particle : particles) {
-			pose.transformPosition(particle.x(), particle.y(), particle.z(), scratch);
-			float half = particle.size() * 0.5F * pixelsPerBlock;
-			float left = scratch.x - half;
-			float right = scratch.x + half;
-			float bottom = scratch.y - half;
-			float top = scratch.y + half;
-			float z = scratch.z;
-			TextureAtlasSprite sprite = particle.sprite();
-			int color = particle.color();
-			particleVertex(consumer, left, bottom, z, sprite.getU0(), sprite.getV1(), color);
-			particleVertex(consumer, left, top, z, sprite.getU0(), sprite.getV0(), color);
-			particleVertex(consumer, right, top, z, sprite.getU1(), sprite.getV0(), color);
-			particleVertex(consumer, right, bottom, z, sprite.getU1(), sprite.getV1(), color);
-		}
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_PARTICLES), (pose, consumer) -> {
+			Matrix4f matrix = pose.pose();
+			Vector3f scratch = new Vector3f();
+			// the pose is a uniform scale, so the length of its X axis is the number of texture pixels per block
+			float pixelsPerBlock = Mth.sqrt(matrix.m00() * matrix.m00() + matrix.m01() * matrix.m01() + matrix.m02() * matrix.m02());
+			for (BlockVolume.Particle particle : particles) {
+				matrix.transformPosition(particle.x(), particle.y(), particle.z(), scratch);
+				float half = particle.size() * 0.5F * pixelsPerBlock;
+				float left = scratch.x - half;
+				float right = scratch.x + half;
+				float bottom = scratch.y - half;
+				float top = scratch.y + half;
+				float z = scratch.z;
+				TextureAtlasSprite sprite = particle.sprite();
+				int color = particle.color();
+				particleVertex(consumer, left, bottom, z, sprite.getU0(), sprite.getV1(), color);
+				particleVertex(consumer, left, top, z, sprite.getU0(), sprite.getV0(), color);
+				particleVertex(consumer, right, top, z, sprite.getU1(), sprite.getV0(), color);
+				particleVertex(consumer, right, bottom, z, sprite.getU1(), sprite.getV1(), color);
+			}
+		});
 	}
 
 	private static void particleVertex(VertexConsumer consumer, float x, float y, float z, float u, float v, int color) {
@@ -204,7 +229,7 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 	}
 
 	private static RenderType renderType(ChunkSectionLayer layer) {
-		return layer == ChunkSectionLayer.TRANSLUCENT ? Sheets.translucentBlockSheet() : Sheets.cutoutBlockSheet();
+		return layer == ChunkSectionLayer.TRANSLUCENT ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet();
 	}
 
 	private static ContentKey contentKey(VoxelElementRenderState state) {
@@ -222,6 +247,9 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 				state.offsetY(),
 				state.offsetZ(),
 				state.scale());
+	}
+
+	private record Quad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
 	}
 
 	private record ContentKey(

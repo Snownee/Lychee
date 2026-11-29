@@ -29,10 +29,10 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.criterion.BlockPredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.NbtPredicate;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.BlockPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.NbtPredicate;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -93,7 +93,7 @@ public class BlockPredicateExtensions {
 			BlockStateProperties.LEVEL,
 			BlockStateProperties.LEVEL_HONEY,
 			BlockStateProperties.LEVEL_CAULDRON,
-			BlockStateProperties.DRIPSTONE_THICKNESS
+			BlockStateProperties.SPELEOTHEM_THICKNESS
 	));
 
 	public static final Codec<BlockPredicate> CODEC_FOR_TESTING = codec(true);

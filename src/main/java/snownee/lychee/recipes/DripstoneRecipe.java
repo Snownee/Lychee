@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.advancements.criterion.BlockPredicate;
-import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.predicates.BlockPredicate;
+import net.minecraft.advancements.predicates.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,6 +21,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
@@ -32,7 +34,6 @@ import snownee.lychee.action.Delay;
 import snownee.lychee.action.Exit;
 import snownee.lychee.contextual.Location;
 import snownee.lychee.contextual.Not;
-import snownee.lychee.mixin.particles.PointedDripstoneBlockAccess;
 import snownee.lychee.mixin.predicates.LocationPredicate$BuilderAccess;
 import snownee.lychee.util.action.PostActionCommonProperties;
 import snownee.lychee.util.context.LycheeContext;
@@ -65,7 +66,7 @@ public class DripstoneRecipe extends LycheeRecipe<LycheeContext> implements Bloc
 		if (RecipeTypes.DRIPSTONE_DRIPPING.isEmpty()) {
 			return false;
 		}
-		var tipPos = PointedDripstoneBlockAccess.callFindTip(blockState, level, blockPos, 11, false);
+		var tipPos = SpeleothemBlock.findTip(blockState, level, blockPos, 11, false);
 		if (tipPos == null) {
 			return false;
 		}
@@ -161,7 +162,7 @@ public class DripstoneRecipe extends LycheeRecipe<LycheeContext> implements Bloc
 			BlockPos blockPos,
 			RandomSource randomSource
 	) {
-		if (!PointedDripstoneBlockAccess.callIsStalactiteStartPos(state, serverLevel, blockPos)) {
+		if (!SpeleothemBlock.isStalactiteStartPos(state, serverLevel, blockPos)) {
 			return false;
 		}
 		var f = randomSource.nextFloat();
@@ -177,8 +178,8 @@ public class DripstoneRecipe extends LycheeRecipe<LycheeContext> implements Bloc
 	private static BlockPos findTargetBelowStalactiteTip(Level level, BlockPos blockPos2) {
 		Predicate<BlockState> predicate = blockState -> !blockState.isAir() && RecipeTypes.DRIPSTONE_DRIPPING.has(blockState);
 		BiPredicate<BlockPos, BlockState> biPredicate =
-				(blockPos, blockState) -> PointedDripstoneBlockAccess.callCanDripThrough(level, blockPos, blockState);
-		return PointedDripstoneBlockAccess.callFindBlockVertical(
+				(blockPos, blockState) -> PointedDripstoneBlock.canDripThrough(level, blockPos, blockState);
+		return SpeleothemBlock.findBlockVertical(
 				level,
 				blockPos2,
 				Direction.DOWN.getAxisDirection(),

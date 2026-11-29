@@ -1,10 +1,10 @@
 type: lychee:entity_ticking
 entity:
-  type: falling_block
-  nbt:
+  "minecraft:entity_type": falling_block
+  "minecraft:nbt":
     BlockState:
       Name: minecraft:iron_block
-  movement:
+  "minecraft:movement":
     fall_distance:
       min: 5
 post:

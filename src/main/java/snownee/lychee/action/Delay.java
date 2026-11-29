@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import snownee.lychee.Lychee;
@@ -36,7 +36,7 @@ public record Delay(PostActionCommonProperties commonProperties, float seconds) 
 	public void apply(LycheeContext context, ActionContext actionContext, int times) {
 		var actionMarker = actionContext.marker;
 		if (actionMarker == null) {
-			var marker = new Marker(EntityType.MARKER, context.level());
+			var marker = new Marker(EntityTypes.MARKER, context.level());
 			var pos = actionContext.getOrNull(LootContextParams.ORIGIN);
 			if (pos != null) {
 				marker.setPos(pos);
