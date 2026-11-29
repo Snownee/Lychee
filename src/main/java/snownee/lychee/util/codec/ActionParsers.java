@@ -1,14 +1,17 @@
 package snownee.lychee.util.codec;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.google.common.base.Preconditions;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JavaOps;
 
 import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.phys.Vec3;
@@ -131,12 +134,12 @@ public interface ActionParsers {
 	class CopyComponentParser implements LycheeParser<CopyComponent> {
 		@Override
 		public DataResult<CopyComponent> parse(Context context, StringReader reader) {
-			DataResult<String> result = LycheeParserUtils.readParam(
+			DataResult<List<DataComponentType<?>>> result = LycheeParserUtils.readParam(
 					reader,
-					r -> KCodecs.tryCatch(reader::readUnquotedString)).orElseThrow();
-			return result.map(s -> new CopyComponent(
+					ActionParsers::readComponents).orElseThrow();
+			return result.map(components -> new CopyComponent(
 					PostActionCommonProperties.EMPTY,
-					LycheeCodecs.WILDCARD_COMPONENTS.parse(JavaOps.INSTANCE, s).getOrThrow(),
+					components,
 					CopyComponent.DEFAULT_SOURCE,
 					CopyComponent.DEFAULT_TARGET));
 		}
@@ -145,13 +148,22 @@ public interface ActionParsers {
 	class RemoveComponentParser implements LycheeParser<RemoveComponent> {
 		@Override
 		public DataResult<RemoveComponent> parse(Context context, StringReader reader) {
-			DataResult<String> result = LycheeParserUtils.readParam(
+			DataResult<List<DataComponentType<?>>> result = LycheeParserUtils.readParam(
 					reader,
-					r -> KCodecs.tryCatch(reader::readUnquotedString)).orElseThrow();
-			return result.map(s -> new RemoveComponent(
+					ActionParsers::readComponents).orElseThrow();
+			return result.map(components -> new RemoveComponent(
 					PostActionCommonProperties.EMPTY,
-					LycheeCodecs.WILDCARD_COMPONENTS.parse(JavaOps.INSTANCE, s).getOrThrow(),
+					components,
 					RemoveComponent.DEFAULT_TARGET));
 		}
+	}
+
+	/**
+	 * Components are given as {@code *} or a comma separated list of component ids, e.g. {@code minecraft:custom_name,my_mod:my_component}.
+	 * Ids without a namespace default to {@code minecraft}. Both are handed to {@link LycheeCodecs#WILDCARD_COMPONENTS} for parsing.
+	 */
+	private static DataResult<List<DataComponentType<?>>> readComponents(StringReader reader) throws CommandSyntaxException {
+		String s = LycheeParserUtils.readStringUntil(reader, c -> c == ' ');
+		return LycheeCodecs.WILDCARD_COMPONENTS.parse(JavaOps.INSTANCE, s.equals("*") ? s : List.of(s.split(",")));
 	}
 }
