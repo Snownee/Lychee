@@ -14,6 +14,10 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -78,7 +82,14 @@ public class ClientProxy implements ClientModInitializer {
 	}
 
 	public static RecipeMap recipes(RecipeAccess recipes) {
-		return RecipeMap.create(recipes.getSynchronizedRecipes().recipes());
+		var synchronizedRecipes = recipes.getSynchronizedRecipes();
+		HolderLookup.Provider lookup = new RegistrySetBuilder()
+				.add(
+						Registries.RECIPE,
+						context -> synchronizedRecipes.recipes().forEach(
+								holder -> context.register(holder.id(), holder.value())))
+				.build(RegistryAccess.EMPTY);
+		return RecipeMap.create(lookup.lookupOrThrow(Registries.RECIPE));
 	}
 
 	@Override

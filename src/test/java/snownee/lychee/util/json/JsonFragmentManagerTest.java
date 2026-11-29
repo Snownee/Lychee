@@ -249,12 +249,12 @@ public class JsonFragmentManagerTest {
 		}
 
 		@Override
-		public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
+		public Map<Identifier, Resource> listResources(String path, Selector filter) {
 			return Map.of();
 		}
 
 		@Override
-		public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
+		public Map<Identifier, List<Resource>> listResourceStacks(String path, Selector filter) {
 			return Map.of();
 		}
 

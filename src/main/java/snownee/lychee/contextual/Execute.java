@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec2;
-import snownee.lychee.Lychee;
 import snownee.lychee.context.ActionContext;
 import snownee.lychee.util.codec.LycheeStreamCodecs;
 import snownee.lychee.util.context.LycheeContext;
@@ -49,12 +48,8 @@ public record Execute(String command, MinMaxBounds.Ints bounds) implements Conte
 		final var pos = actionContext.get(LootContextParams.ORIGIN);
 		final var entity = actionContext.getOrNull(LootContextParams.THIS_ENTITY);
 		var rotation = Vec2.ZERO;
-		var displayName = snownee.lychee.action.Execute.DEFAULT_NAME;
-		var name = Lychee.ID;
 		if (entity != null) {
 			rotation = entity.getRotationVector();
-			displayName = entity.getDisplayName();
-			name = entity.getName().getString();
 		}
 		final var serverLevel = (ServerLevel) level;
 		final var server = serverLevel.getServer();
@@ -65,8 +60,6 @@ public record Execute(String command, MinMaxBounds.Ints bounds) implements Conte
 				rotation,
 				serverLevel,
 				LevelBasedPermissionSet.GAMEMASTER,
-				name,
-				displayName,
 				server,
 				entity
 		).withCallback((success, i) -> returnValue.setValue(i));

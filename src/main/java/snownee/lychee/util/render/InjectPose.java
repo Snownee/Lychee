@@ -35,6 +35,11 @@ public record InjectPose(VertexConsumer base, PoseStack.Pose pose) implements Ve
 	}
 
 	@Override
+	public VertexConsumer setUv3(float u, float v) {
+		return base.setUv3(u, v);
+	}
+
+	@Override
 	public VertexConsumer setNormal(float x, float y, float z) {
 		return base.setNormal(pose, x, y, z);
 	}

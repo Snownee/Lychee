@@ -57,7 +57,7 @@ public class BlockInteractingRecipe extends LycheeRecipe<LycheeContext> implemen
 		lootParams.set(LootContextKeys.DIRECTION, hitResult.getDirection());
 		final var result = RecipeTypes.BLOCK_INTERACTING.process(player, hand, hitResult.getBlockPos(), hitResult.getLocation(), context);
 		if (result.isPresent()) {
-			player.swing(hand, true);
+			player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), true);
 			return InteractionResult.SUCCESS;
 		} else {
 			return InteractionResult.PASS;

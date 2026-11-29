@@ -370,7 +370,7 @@ public record Location(LocationCheck check) implements ContextualCondition {
 	public static class Type implements ContextualConditionType<Location> {
 		private static final MapCodec<LocationCheck> LOCATION_CHECK_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				LocationPredicate.CODEC.optionalFieldOf("predicate").forGetter(LocationCheck::predicate),
-				LycheeCodecs.OFFSET.forGetter(LocationCheck::offset)
+				LycheeCodecs.OFFSET_VEC3I.forGetter(LocationCheck::offset)
 		).apply(instance, LocationCheck::new));
 
 		public static final MapCodec<Location> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

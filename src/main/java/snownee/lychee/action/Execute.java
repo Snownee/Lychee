@@ -46,12 +46,8 @@ public record Execute(PostActionCommonProperties commonProperties, String comman
 		}
 		var entity = actionContext.getOrNull(LootContextParams.THIS_ENTITY);
 		var rotation = Vec2.ZERO;
-		var displayName = DEFAULT_NAME;
-		var name = Lychee.ID;
 		if (entity != null) {
 			rotation = entity.getRotationVector();
-			displayName = entity.getDisplayName();
-			name = entity.getName().getString();
 		}
 		var level = (ServerLevel) context.level();
 		var commandSourceStack = new CommandSourceStack(
@@ -60,8 +56,6 @@ public record Execute(PostActionCommonProperties commonProperties, String comman
 				rotation,
 				level,
 				LevelBasedPermissionSet.GAMEMASTER,
-				name,
-				displayName,
 				level.getServer(),
 				entity);
 		for (int i = 0; i < times; i++) {

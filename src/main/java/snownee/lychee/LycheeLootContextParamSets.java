@@ -1,25 +1,34 @@
 package snownee.lychee;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import snownee.lychee.mixin.LootContextParamSetsAccess;
 
 public final class LycheeLootContextParamSets {
-	public static final ContextKeySet ALL = LootContextParamSetsAccess.callRegister(
+	private static ContextKeySet register(String name, Consumer<ContextKeySet.Builder> consumer) {
+		var builder = new ContextKeySet.Builder();
+		consumer.accept(builder);
+		return Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, Identifier.parse(name), builder.build());
+	}
+
+	public static final ContextKeySet ALL = register(
 			"lychee:all", $ -> {
 				$.required(LootContextParams.ORIGIN);
 				LootContextKeys.ALL.values().stream().filter(Predicate.not(LootContextParams.ORIGIN::equals)).forEach($::optional);
 			});
 
 	public static final ContextKeySet ITEM_BURNING =
-			LootContextParamSetsAccess.callRegister(
+			register(
 					"lychee:item_burning",
 					$ -> $.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
 			);
 
-	public static final ContextKeySet ITEM_INSIDE = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet ITEM_INSIDE = register(
 			"lychee:item_inside",
 			$ -> $.required(LootContextParams.ORIGIN)
 					.required(LootContextParams.THIS_ENTITY)
@@ -28,7 +37,7 @@ public final class LycheeLootContextParamSets {
 					.optional(LootContextParams.BLOCK_ENTITY)
 	);
 
-	public static final ContextKeySet BLOCK_INTERACTION = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet BLOCK_INTERACTION = register(
 			"lychee:block_interaction",
 			$ -> $.required(LootContextParams.ORIGIN)
 					.required(LootContextParams.THIS_ENTITY)
@@ -38,7 +47,7 @@ public final class LycheeLootContextParamSets {
 					.required(LootContextKeys.DIRECTION)
 	);
 
-	public static final ContextKeySet ANVIL_CRAFTING = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet ANVIL_CRAFTING = register(
 			"lychee:anvil_crafting",
 			$ -> $.required(LootContextParams.ORIGIN)
 					.required(LootContextParams.THIS_ENTITY)
@@ -47,7 +56,7 @@ public final class LycheeLootContextParamSets {
 					.optional(LootContextParams.BLOCK_ENTITY)
 	);
 
-	public static final ContextKeySet BLOCK_CRUSHING = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet BLOCK_CRUSHING = register(
 			"lychee:block_crushing",
 			$ -> $.required(LootContextParams.ORIGIN)
 					.required(LootContextParams.THIS_ENTITY)
@@ -56,17 +65,17 @@ public final class LycheeLootContextParamSets {
 					.optional(LootContextParams.BLOCK_ENTITY)
 	);
 
-	public static final ContextKeySet LIGHTNING_CHANNELING = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet LIGHTNING_CHANNELING = register(
 			"lychee:lightning_channeling",
 			$ -> $.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
 	);
 
-	public static final ContextKeySet ITEM_EXPLODING = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet ITEM_EXPLODING = register(
 			"lychee:item_exploding",
 			$ -> $.required(LootContextParams.ORIGIN).required(LootContextParams.EXPLOSION_RADIUS)
 	);
 
-	public static final ContextKeySet BLOCK_ONLY = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet BLOCK_ONLY = register(
 			"lychee:block_only",
 			$ -> $.required(LootContextParams.ORIGIN)
 					.required(LootContextParams.BLOCK_STATE)
@@ -74,13 +83,13 @@ public final class LycheeLootContextParamSets {
 					.optional(LootContextParams.BLOCK_ENTITY)
 	);
 
-	public static final ContextKeySet CRAFTING = LootContextParamSetsAccess.callRegister(
+	public static final ContextKeySet CRAFTING = register(
 			"lychee:crafting",
 			$ -> $.optional(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)
 	);
 
 	public static final ContextKeySet ENTITY_TICKING =
-			LootContextParamSetsAccess.callRegister(
+			register(
 					"lychee:entity_ticking",
 					$ -> $.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
 			);

@@ -9,6 +9,7 @@ import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKeySet;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import snownee.lychee.Lychee;
-import snownee.lychee.mixin.LootContextParamSetsAccess;
 import snownee.lychee.util.context.LycheeContext;
 
 public class LycheeRecipeType<T extends ILycheeRecipe<LycheeContext>> implements RecipeType<T> {
@@ -42,7 +42,7 @@ public class LycheeRecipeType<T extends ILycheeRecipe<LycheeContext>> implements
 		id = categoryId = Lychee.id(name);
 		this.recipeClass = recipeClass;
 		this.contextParamSet = contextParamSet == null
-				? LootContextParamSetsAccess.registry().get(id)
+				? BuiltInRegistries.CONTEXT_KEY_SET.getValue(id)
 				: contextParamSet;
 		Objects.requireNonNull(this.contextParamSet);
 	}

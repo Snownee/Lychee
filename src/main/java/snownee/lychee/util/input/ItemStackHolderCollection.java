@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.Lists;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -131,7 +132,7 @@ public abstract class ItemStackHolderCollection extends ArrayList<ExtendedItemSt
 			for (ItemStack stack : stacksNeedHandle) {
 				if (player != null) {
 					if (!player.addItem(stack)) {
-						player.drop(stack, false);
+						player.drop(stack, false, Prediction.SERVER_ONLY);
 					}
 				} else if (pos != null) {
 					CommonProxy.dropItemStack(level, pos.x, pos.y, pos.z, stack, null);

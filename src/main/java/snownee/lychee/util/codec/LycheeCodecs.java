@@ -179,6 +179,12 @@ public final class LycheeCodecs {
 				return new BlockPos(x, y, z);
 			}));
 
+	public static final MapCodec<Vec3i> OFFSET_VEC3I = RecordCodecBuilder.mapCodec(vecInstance -> vecInstance.group(
+			Codec.INT.optionalFieldOf("offsetX", 0).forGetter(Vec3i::getX),
+			Codec.INT.optionalFieldOf("offsetY", 0).forGetter(Vec3i::getY),
+			Codec.INT.optionalFieldOf("offsetZ", 0).forGetter(Vec3i::getZ)).apply(
+			vecInstance, Vec3i::new));
+
 	public static <T, L extends List<T>> Codec<L> sizeLimit(Codec<L> listCodec, int minSize, int maxSize) {
 		return listCodec.validate(list -> {
 			if (list.size() < minSize) {

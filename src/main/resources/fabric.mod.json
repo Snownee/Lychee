@@ -45,9 +45,9 @@
 	],
 	"accessWidener": "lychee.classtweaker",
 	"depends": {
-		"minecraft": ">=26.2-",
+		"minecraft": ">=26.3-",
 		"java": ">=25",
-		"kiwi": ">=26.2"
+		"kiwi": ">=26.3"
 	},
 	"custom": {
 		"modmenu": {

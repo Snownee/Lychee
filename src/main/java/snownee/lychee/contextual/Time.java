@@ -4,8 +4,9 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.core.Holder;
@@ -13,9 +14,6 @@ import net.minecraft.util.TriState;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.IntRange;
-import net.minecraft.world.level.storage.loot.predicates.TimeCheck;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import snownee.lychee.context.ActionContext;
 import snownee.lychee.util.context.LycheeContext;
 import snownee.lychee.util.contextual.ContextualCondition;
@@ -39,7 +37,7 @@ public record Time(Holder<WorldClock> clock, MinMaxBounds.Ints value, Optional<L
 	}
 
 	public boolean test(Level level) {
-		long time = level.clockManager().getTotalTicks(this.clock);
+		long time = level.clockManager().getInstance(this.clock).totalTicks();
 		if (period.isPresent()) {
 			time %= period.get();
 		}
@@ -48,26 +46,11 @@ public record Time(Holder<WorldClock> clock, MinMaxBounds.Ints value, Optional<L
 	}
 
 	public static class Type implements ContextualConditionType<Time> {
-		public static final MapCodec<Time> CODEC = TimeCheck.MAP_CODEC.flatXmap(
-				it -> {
-					if (it.value().min == null || it.value().min.codec() != ConstantValue.MAP_CODEC) {
-						return DataResult.error(() -> "`min` not exists or not a constant value");
-					}
-					if (it.value().max == null || it.value().max.codec() != ConstantValue.MAP_CODEC) {
-						return DataResult.error(() -> "`max` not exists or not a constant value");
-					}
-					//noinspection DataFlowIssue
-					return DataResult.success(new Time(
-							it.clock(),
-							MinMaxBounds.Ints.between(it.value().min.getInt(null), it.value().max.getInt(null)),
-							it.period()));
-				}, it -> {
-					final var builder = TimeCheck.time(
-							it.clock,
-							IntRange.range(it.value.min().orElseThrow(), it.value.max().orElseThrow()));
-					it.period.ifPresent(builder::setPeriod);
-					return DataResult.success(builder.build());
-				});
+		public static final MapCodec<Time> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				WorldClock.CODEC.fieldOf("clock").forGetter(Time::clock),
+				MinMaxBounds.Ints.CODEC.fieldOf("value").forGetter(Time::value),
+				Codec.LONG.optionalFieldOf("period").forGetter(Time::period)
+		).apply(instance, Time::new));
 
 		@Override
 		public MapCodec<Time> codec() {

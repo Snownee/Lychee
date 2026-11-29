@@ -11,7 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,7 +102,7 @@ public record Explode(
 						Codec.BOOL.optionalFieldOf("attribute_to_entity", true).forGetter(Explode::attributeToEntity),
 						DamageType.CODEC.optionalFieldOf("damage_type").forGetter(Explode::damageType),
 						LevelBasedValue.CODEC.optionalFieldOf("knockback_multiplier").forGetter(Explode::knockbackMultiplier),
-						RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("immune_blocks").forGetter(Explode::immuneBlocks),
+						RegistryCodecs.holderSet(Registries.BLOCK).optionalFieldOf("immune_blocks").forGetter(Explode::immuneBlocks),
 						Vec3.CODEC.optionalFieldOf("offset", Vec3.ZERO).forGetter(Explode::offset),
 						LevelBasedValue.CODEC.optionalFieldOf("radius", LevelBasedValue.perLevel(4)).forGetter(Explode::radius),
 						AliasOptionalFieldCodec.defaulted("create_fire", Codec.BOOL, false, "fire").forGetter(Explode::createFire),

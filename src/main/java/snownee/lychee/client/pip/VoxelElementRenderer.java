@@ -92,7 +92,7 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 		}
 		BlockVolume volume = state.volume();
 		poseStack.translate(state.offsetX(), state.offsetY(), state.offsetZ());
-		poseStack.mulPose(GuiGameElement.createBlockRotation());
+		poseStack.mulPose(new Matrix4f().rotation(GuiGameElement.createBlockRotation()));
 		poseStack.translate(-volume.pivotX(), -volume.pivotY(), -volume.pivotZ());
 
 		BlockAndTintGetter blockGetter = new VolumeBlockGetter(volume);

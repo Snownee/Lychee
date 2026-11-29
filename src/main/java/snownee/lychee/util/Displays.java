@@ -9,10 +9,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,8 +26,8 @@ public class Displays {
 		return template == null ? emptySlot() : new SlotDisplay.ItemStackSlotDisplay(template);
 	}
 
-	public static SlotDisplay slot(TagKey<Item> tagKey) {
-		return new SlotDisplay.TagSlotDisplay(tagKey);
+	public static SlotDisplay slot(HolderSet<Item> tag) {
+		return new SlotDisplay.TagSlotDisplay(tag);
 	}
 
 	public static SlotDisplay slot(List<ItemStackTemplate> items) {

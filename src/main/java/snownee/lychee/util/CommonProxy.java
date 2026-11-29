@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Unique;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -81,7 +80,6 @@ import snownee.lychee.util.action.PostActionTypes;
 import snownee.lychee.util.context.LycheeContextKey;
 import snownee.lychee.util.context.LycheeContextSerializers;
 import snownee.lychee.util.contextual.ContextualConditionType;
-import snownee.lychee.util.json.JsonFragmentManager;
 import snownee.lychee.util.particles.dripstone.DripstoneParticleService;
 import snownee.lychee.util.recipe.ILycheeRecipe;
 import snownee.lychee.util.ui.UIElementType;
@@ -118,8 +116,6 @@ public class CommonProxy implements ModInitializer {
 				}
 			}
 	);
-	@Unique
-	public static final ThreadLocal<@Nullable JsonFragmentManager> fragmentManagerProvider = new ThreadLocal<>();
 	public static boolean hasDFLib = Platform.isModLoaded("dripstone_fluid_lib");
 
 	public static void dropItemStack(

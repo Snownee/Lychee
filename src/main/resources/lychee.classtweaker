@@ -5,9 +5,6 @@ accessible class net/minecraft/advancements/predicates/StatePropertiesPredicate$
 accessible method net/minecraft/advancements/predicates/StatePropertiesPredicate$ExactMatcher <init> (Ljava/lang/String;)V
 accessible class net/minecraft/advancements/predicates/StatePropertiesPredicate$RangedMatcher
 
-accessible field net/minecraft/world/level/storage/loot/IntRange min Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;
-accessible field net/minecraft/world/level/storage/loot/IntRange max Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;
-
 accessible method net/minecraft/client/particle/DripParticle <init> (Lnet/minecraft/client/multiplayer/ClientLevel;DDDLnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 accessible field net/minecraft/client/particle/DripParticle isGlowing Z
 accessible class net/minecraft/client/particle/DripParticle$DripstoneFallAndLandParticle
@@ -23,7 +20,6 @@ accessible field net/minecraft/world/entity/item/FallingBlockEntity blockState L
 
 accessible field net/minecraft/world/Difficulty BY_ID Ljava/util/function/IntFunction;
 
-accessible field net/minecraft/world/item/crafting/RecipeManager RECIPE_LISTER Lnet/minecraft/resources/FileToIdConverter;
 accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
 
 accessible field net/minecraft/world/level/Level DEFAULT_EXPLOSION_BLOCK_PARTICLES Lnet/minecraft/util/random/WeightedList;
@@ -35,8 +31,6 @@ accessible class net/minecraft/commands/arguments/item/ItemParser$State
 accessible class net/minecraft/world/level/ServerExplosion$StackCollector
 
 accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher blockModelResolver Lnet/minecraft/client/renderer/block/BlockModelResolver;
-
-accessible field net/minecraft/resources/RegistryOps lookupProvider Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;
 
 accessible method net/minecraft/world/level/block/SpeleothemBlock isStalactiteStartPos (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
 accessible method net/minecraft/world/level/block/SpeleothemBlock findTip (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;IZ)Lnet/minecraft/core/BlockPos;
