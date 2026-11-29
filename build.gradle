@@ -120,6 +120,7 @@ dependencies {
     jarJar "org.sinytra.forgified-fabric-api:fabric-transfer-api-v1:8.0.7+7f229b4b4c"
     jarJar "org.sinytra.forgified-fabric-api:fabric-api-lookup-api-v1:2.0.12+29e133704c"
     jarJar "org.sinytra.forgified-fabric-api:fabric-rendering-fluids-v1:6.0.1+a22884974c"
+    jarJar "org.sinytra.forgified-fabric-api:fabric-rendering-v1:23.3.1+9e54f1904c"
     jarJar "org.sinytra.forgified-fabric-api:fabric-lifecycle-events-v1:4.1.1+150d8dbd4c"
     jarJar "org.sinytra.forgified-fabric-api:fabric-recipe-api-v1:9.0.17+d86288d44c"
     jarJar "org.sinytra:forgified-fabric-loader:2.5.83+0.19.3+26.1.2"
