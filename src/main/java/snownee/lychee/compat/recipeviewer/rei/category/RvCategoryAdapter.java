@@ -22,6 +22,7 @@ import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import snownee.lychee.action.DropItem;
@@ -208,7 +209,12 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 		instance.type().configureLayout(layoutBuilder, recipeHolder);
 		var widgetBuilder = new RvCategoryWidgetBuilder<>(instance, recipeHolder);
 		instance.configureDecorations(widgetBuilder, recipeHolder);
-		widgetBuilder.sortElements().map(it -> new RenderElementAdapter(it, startPoint)).forEach(widgets::add);
+		// the elements of a recipe are drawn inside the area of the category, and the ones that are bigger than it -
+		// an animated volume is - are cut at its border
+		var recipeArea = new ScreenRectangle(0, 0, instance.width(), instance.height());
+		widgetBuilder.sortElements()
+				.map(it -> new RenderElementAdapter(it, startPoint, recipeArea))
+				.forEach(widgets::add);
 		return widgets.build();
 	}
 

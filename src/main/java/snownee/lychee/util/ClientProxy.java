@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.material.Fluid;
 import snownee.kiwi.loader.Platform;
 import snownee.kiwi.util.KEvent;
 import snownee.lychee.client.gui.InteractiveRenderElement;
+import snownee.lychee.client.pip.VoxelElementRenderer;
 import snownee.lychee.recipes.BlockClickingRecipe;
 import snownee.lychee.util.action.ActionRenderer;
 import snownee.lychee.util.particles.dripstone.DripstoneParticleService;
@@ -96,6 +98,8 @@ public class ClientProxy implements ClientModInitializer {
 
 		ActionRenderer.init();
 		ElementRenderer.init();
+
+		PictureInPictureRendererRegistry.register(context -> new VoxelElementRenderer(context.bufferSource()));
 
 		ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, Direction.UP, BlockClickingRecipe.Action.STOP));
 	}

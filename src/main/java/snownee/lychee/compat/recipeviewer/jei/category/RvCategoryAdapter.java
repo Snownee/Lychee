@@ -25,6 +25,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -249,7 +250,10 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 		IRecipeCategory.super.createRecipeExtras(builder, recipe, focuses);
 		var widgetBuilder = new RvCategoryWidgetBuilder<>(instance, recipe);
 		instance.configureDecorations(widgetBuilder, recipe);
-		widgetBuilder.sortElements().map(RenderElementAdapter::new).forEach(it -> {
+		// the elements of a recipe are drawn inside the area of the category, and the ones that are bigger than it -
+		// an animated volume is - are cut at its border
+		var recipeArea = new ScreenRectangle(0, 0, instance.width(), instance.height());
+		widgetBuilder.sortElements().map(it -> new RenderElementAdapter(it, recipeArea)).forEach(it -> {
 			builder.addWidget(it);
 			builder.addGuiEventListener(it);
 		});

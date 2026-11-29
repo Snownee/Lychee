@@ -13,11 +13,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import snownee.lychee.RecipeTypes;
 import snownee.lychee.client.gui.GuiGameElement;
 import snownee.lychee.client.gui.RenderElement;
+import snownee.lychee.compat.recipeviewer.element.LightningSparkField;
 import snownee.lychee.compat.recipeviewer.element.ShadowElement;
 import snownee.lychee.recipes.LightningChannelingRecipe;
 
 public class LightningChannelingRecipeCategory extends ItemShapelessRecipeCategory<LightningChannelingRecipe> {
 	public static final int BLOCK_SIZE = 15;
+	private static final float SPARK_SCALE = 15;
+	private static final int ROD_ELEMENT_SIZE = 16;
 	private final LightningBoltRenderState lightningBolt = new LightningBoltRenderState();
 	private final ShadowElement shadowElement = new ShadowElement(BLOCK_SIZE, 11, 4);
 
@@ -32,7 +35,7 @@ public class LightningChannelingRecipeCategory extends ItemShapelessRecipeCatego
 		mapBuilder.condition("icon", _ -> false);
 
 		mapBuilder.put(
-				"lightning_bolt", (builder, recipeHolder) -> {
+				"lightning_bolt", (builder, _) -> {
 					int width = builder.width();
 					int height = builder.height();
 					builder.addElement(RenderElement.create(
@@ -45,28 +48,42 @@ public class LightningChannelingRecipeCategory extends ItemShapelessRecipeCatego
 								if (time % 3 == 0) {
 									lightningBolt.seed = time;
 								}
-								time = time % 80;
-								$.visible = time <= 7;
+								time = time % LightningSparkField.CYCLE_TICKS;
+								$.visible = time < LightningSparkField.STRIKE_TICKS;
 							}
 					));
 				});
 
+		// The rod is drawn as a block volume, so the electric sparks can leave its tip and be occluded by the rod
+		// itself. The strike window is taken from the game time, which is also what the lightning bolt element uses.
 		mapBuilder.put(
-				"lightning_rod", (builder, recipeHolder) -> {
+				"lightning_rod", (builder, _) -> {
+					LightningSparkField field = new LightningSparkField();
+					GuiGameElement.GuiRenderBuilder volumeElement = GuiGameElement.of(field.volume())
+							.scale(SPARK_SCALE)
+							.withSize(ROD_ELEMENT_SIZE);
 					Supplier<BlockState> blockStateSupplier = () -> {
-						int time = (int) lightningBolt.seed % 80;
+						int time = Math.floorMod(
+								Objects.requireNonNull(Minecraft.getInstance().level).getGameTime(),
+								LightningSparkField.CYCLE_TICKS);
 						BlockState blockState = Blocks.LIGHTNING_ROD.defaultBlockState();
-						if (time <= 7) {
+						if (time < LightningSparkField.STRIKE_TICKS) {
 							blockState = blockState.setValue(LightningRodBlock.POWERED, true);
 						}
 						return blockState;
 					};
-					Function<BlockState, RenderElement> blockElement = blockState -> GuiGameElement.of(blockState)
-							.scale(BLOCK_SIZE)
-							.rotateBlock(20, 225, 0);
+					Function<BlockState, RenderElement> blockElement = blockState -> RenderElement.create(graphics -> {
+						Minecraft minecraft = Minecraft.getInstance();
+						long gameTime = Objects.requireNonNull(minecraft.level).getGameTime();
+						float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaTicks();
+						field.setRodPowered(blockState.getValue(LightningRodBlock.POWERED));
+						field.update(gameTime, partialTick);
+						volumeElement.render(graphics);
+					});
 					builder.addElement(shadowElement
 							.blockWithShadow(blockStateSupplier, blockElement)
-							.at((float) builder.width() / 2 - 7.5F, 37));
+							.at((float) builder.width() / 2 - 7.5F, 37)
+							.withSize(ROD_ELEMENT_SIZE));
 				});
 	}
 }
