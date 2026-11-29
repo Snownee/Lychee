@@ -144,6 +144,9 @@ dependencies {
     annotationProcessor fileTree(dir: "libs", include: ["*.jar"])
 
     implementation 'com.google.errorprone:error_prone_annotations:2.36.0'
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
 processResources {
@@ -169,6 +172,18 @@ java {
 
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+sourceSets {
+    test {
+        // ModDevGradle only puts the Minecraft artifacts on the main classpaths
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
 }
 
 jar {
