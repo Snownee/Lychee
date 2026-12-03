@@ -1,5 +1,9 @@
 # KubeJS Integration
 
+!!! note
+
+    The KubeJS integration is only available in the NeoForge version of Lychee.
+
 ## Adding YAML Recipes
 
 ```js
@@ -7,8 +11,7 @@ ServerEvents.recipes((event) => {
   let yamlRecipe = (yaml) => event.custom(Lychee.toJSON(yaml))
   yamlRecipe(`
     type: 'lychee:item_burning'
-    item_in:
-      item: grass_block
+    item_in: grass_block
     post:
       - type: delay
         s: 0.2
@@ -57,7 +60,7 @@ First you need to add a custom action somewhere in your recipe:
     | ------------- | ------------------------------------------------------- | -------------- |
     | type          | type                                                    | "custom"       |
     | id            | id                                                      | string         |
-    | data          | custom properties                                       | dictionary     |
+    | data          | custom properties ^optional^{ title="default: {}" }     | dictionary     |
     | repeatable    | whether the action is repeatable ^optional^{ title="default: true" } | true \| false  |
     | preventSync   | prevent the action from being synced to the client ^optional^{ title="default: false" } | true \| false  |
     | allowClientRun | allow the action to run on the client side ^optional^{ title="default: true" } | true \| false  |
@@ -96,11 +99,11 @@ First you need to add a custom condition somewhere in your recipe:
 
 !!! note "Format"
 
-    | Name | Description       | Type / Literal |
-    | ---- | ----------------- | -------------- |
-    | type | type              | "custom"       |
-    | id   | id                | string         |
-    | data | custom properties | dictionary     |
+    | Name | Description                                         | Type / Literal |
+    | ---- | --------------------------------------------------- | -------------- |
+    | type | type                                                | "custom"       |
+    | id   | id                                                  | string         |
+    | data | custom properties ^optional^{ title="default: {}" } | dictionary     |
 
 !!! example
 
@@ -126,7 +129,7 @@ LycheeEvents.customCondition('example_always_true_condition', (event) => {
   // true    => checkmark
   // false   => cross
   // "default" => the default "-"
-  event.testInTooltipsFunc = () => true
+  event.testInTooltipsFunc = (level, player) => true
 
   // it is recommended to cancel the event to prevent the action from being modified by other codes
   event.cancel()
@@ -141,9 +144,12 @@ You can execute code when clicking the info badge in JEI/REI:
 // client script
 LycheeEvents.clickedInfoBadge('your:recipe_id', (event) => {
   console.log(event.recipeId)
-  console.log(event.button == 0) // 0 for left click, 1 for right click
+  console.log(event.recipe) // the recipe object
+  console.log(event.action) // the InputAction that triggered this event
 })
 ```
+
+The same event also fires for custom UI elements that use the [`on_input`](ui-element.md#basic-format) property, with the value of `on_input` as the target id.
 
 ## Examples
 

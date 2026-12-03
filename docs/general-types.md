@@ -41,7 +41,7 @@ An ingredient is a predicate of ItemStack.
         | type | ingredient type          | string         |
         |      | additional properties... |                |
 
-        You can use NeoForge's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://docs.neoforged.net/docs/1.21.1/resources/server/recipes/ingredients)
+        You can use NeoForge's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://docs.neoforged.net/docs/1.21.1/resources/server/recipes/ingredients)
 
     === "Fabric"
 
@@ -50,7 +50,7 @@ An ingredient is a predicate of ItemStack.
         | fabric:type | ingredient type          | string         |
         |             | additional properties... |                |
 
-        You can use Fabric's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://github.com/FabricMC/fabric/blob/1.20.6/fabric-recipe-api-v1/src/main/java/net/fabricmc/fabric/api/recipe/v1/ingredient/DefaultCustomIngredients.java)
+        You can use Fabric's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://wiki.fabricmc.net/documentation:fabric_recipe_api)
 
 ## SizedIngredient
 
@@ -96,7 +96,7 @@ A SizedIngredient is an ingredient with a count.
         | count | item count ^optional^{ title="default: 1" } | int            |
         |       | additional properties...                    |                |
 
-        You can use NeoForge's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://docs.neoforged.net/docs/1.20.4/resources/server/recipes/ingredients)
+        You can use NeoForge's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://docs.neoforged.net/docs/1.20.4/resources/server/recipes/ingredients)
 
     === "Fabric"
 
@@ -106,7 +106,7 @@ A SizedIngredient is an ingredient with a count.
         | count       | item count ^optional^{ title="default: 1" } | int            |
         |             | additional properties...                    |                |
 
-        You can use Fabric's built-in features to check item nbt or combine several ingredients to one compound ingredient: [Documentation](https://github.com/FabricMC/fabric/blob/1.20.6/fabric-recipe-api-v1/src/main/java/net/fabricmc/fabric/api/recipe/v1/ingredient/DefaultCustomIngredients.java)
+        You can use Fabric's built-in ingredient types to check item components or combine several ingredients into one compound ingredient: [Documentation](https://wiki.fabricmc.net/documentation:fabric_recipe_api)
 
 ## BlockPredicate
 
@@ -180,7 +180,7 @@ A BlockPredicate is a predicate of an in-world block. It can also be used to rep
 
 ## StatePropertiesPredicate
 
-A BlockPredicate is a predicate of StateDefinition.
+A StatePropertiesPredicate is a constraint on the properties of a block state. Note that Lychee's BlockPredicate uses this type for its `state` field.
 
 !!! note "Format"
 
@@ -225,7 +225,7 @@ Describes a inclusive range for integers.
     | min  | minimum value ^optional^{ title="default: -infinity" } | int            |
     | max  | maximum value ^optional^{ title="default: +infinity" } | int            |
 
-    IntBounds can also be a simple `int` to represent [n, n].
+    IntBounds is a friendly name of the vanilla `MinMaxBounds.Ints`. IntBounds can also be a simple `int` to represent [n, n].
 
 ## DoubleBounds
 
@@ -238,7 +238,7 @@ Describes a inclusive range for doubles.
     | min  | minimum value ^optional^{ title="default: -infinity" } | number         |
     | max  | maximum value ^optional^{ title="default: +infinity" } | number         |
 
-    DoubleBounds can also be a simple `number` to represent [n, n].
+    DoubleBounds is a friendly name of the vanilla `MinMaxBounds.Doubles`. DoubleBounds can also be a simple `number` to represent [n, n].
 
 ## ItemStack
 
@@ -247,6 +247,16 @@ An ItemStack is an item with its count and components.
 !!! note "Shorthand Format"
 
     `<item_id>`(single item) or `<count>x <item_id>`(multiple items)
+
+??? note "Format"
+
+    | Name       | Description                                  | Type / Literal      |
+    | ---------- | -------------------------------------------- | ------------------- |
+    | id         | the item resource id                         | string (Identifier) |
+    | count      | item amount ^optional^{ title="default: 1" } | int (> 0)           |
+    | components | item components ^optional^                   | dictionary          |
+
+    The `id` field also accepts the item argument syntax, e.g. `"diamond[item_name=ComponentTest]"`. In that case the `components` field must not be specified.
 
 ??? example
 
@@ -265,7 +275,7 @@ An ItemStack is an item with its count and components.
     ===! "YAML"
 
         ```yaml
-        item: diamond
+        id: diamond
         count: 3
         components:
           item_name: ComponentTest
@@ -275,7 +285,7 @@ An ItemStack is an item with its count and components.
 
         ```json
         {
-            "item": "diamond",
+            "id": "diamond",
             "count": 3,
             "components": {
                 "item_name": "ComponentTest"
@@ -283,12 +293,12 @@ An ItemStack is an item with its count and components.
         }
         ```
 
-    or in shorthand form:
+    The `id` field can also include components in the item argument syntax:
 
     ===! "YAML"
 
         ```yaml
-        item: diamond[item_name=ComponentTest]
+        id: diamond[item_name=ComponentTest]
         count: 3
         ```
 
@@ -296,8 +306,8 @@ An ItemStack is an item with its count and components.
 
         ```json
         {
-        "item": "diamond[item_name=ComponentTest]",
-        "count": 3
+            "id": "diamond[item_name=ComponentTest]",
+            "count": 3
         }
         ```
 

@@ -11,20 +11,20 @@ _Since 6.3_
 | size     | element size ^optional^{ title="default: [16, 16]" } | int\[2]                                                                                                                                                          |
 | tooltip  | tooltip ^optional^                                   | [TextComponent](https://minecraft.wiki/w/Text_component_format?oldid=2725300) \| [TextComponent](https://minecraft.wiki/w/Text_component_format?oldid=2725300)[] |
 | on_input | input action name to be posted ^optional^            | string                                                                                                                                                           |
-| opacity  | opacity ^optional^{ title="default: 1" }             | number                                                                                                                                                           |
+| opacity  | opacity ^optional^{ title="default: 1" }             | number (0–1)                                                                                                                                                     |
 |          | additional properties...                             |                                                                                                                                                                  |
 
-Note: Not every element type supports opacity.
+Note: the `opacity` field is currently not applied by the renderer.
 
 ## Sprite Element
 
 !!! note "Format"
 
-    | Name  | Description | Type / Literal            |
-    | ----- | ----------- | ------------------------- |
-    | type  | type        | "sprite"                  |
-    | id    | sprite id   | string (ResourceLocation) |
-    | scale | scale       | number                    |
+    | Name  | Description                                | Type / Literal            |
+    | ----- | ------------------------------------------ | ------------------------- |
+    | type  | type                                       | "sprite"                  |
+    | id    | sprite id                                  | string (ResourceLocation) |
+    | scale | scale ^optional^{ title="default: 1" }     | number                    |
 
 ## Text Element
 
@@ -49,10 +49,10 @@ Game element is a special element type that needs to be rendered in 3D space. Cu
     | Name            | Description                                           | Type / Literal |
     | --------------- | ----------------------------------------------------- | -------------- |
     |                 | properties in [Basic Format](#basic-format)           |                |
-    | local_pos       | local position ^optional^{ title="default: [0,0,0]" } | number[]       |
-    | rotation        | rotation ^optional^{ title="default: [0,0,0]" }       | number[]       |
-    | rotation_offset | rotation offset ^optional^                            | number[]       |
-    | scale           | scale ^optional^{ title="default: 1" }                | number         |
+    | local_pos       | local position ^optional^{ title="default: [0, 0, 0]" } | number\[2] \| number\[3] |
+    | rotation        | rotation ^optional^{ title="default: [0, 0, 0]" }       | number\[2] \| number\[3] |
+    | rotation_offset | rotation offset ^optional^{ title="default: [0, 0, 0]" } | number\[2] \| number\[3] |
+    | scale           | scale ^optional^{ title="default: 1" }                   | number (> 0)             |
     |                 | additional properties...                              |                |
 
 ## Item Element
@@ -65,6 +65,8 @@ Game element is a special element type that needs to be rendered in 3D space. Cu
     | id         | the item resource id                         | string         |
     | count      | item amount ^optional^{ title="default: 1" } | int            |
     | components | item components ^optional^                   | dictionary     |
+
+    The `id` field also accepts the item argument syntax, such as `"minecraft:furnace[lit=true]"`. In that case the `components` field must not be specified.
 
 ## Block Element
 
