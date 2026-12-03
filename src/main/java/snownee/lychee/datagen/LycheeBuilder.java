@@ -159,6 +159,10 @@ public interface LycheeBuilder {
 		return dropItem(new ItemStack(item, count));
 	}
 
+	default ActionBuilder<?, DropItem> dropItem(String s) {
+		return dropItem(parse(s).itemStack());
+	}
+
 	default ActionBuilder<?, DropItem> dropItem(ItemStack itemStack) {
 		return new ActionBuilder<>(new DropItem(PostActionCommonProperties.EMPTY, itemStack));
 	}
