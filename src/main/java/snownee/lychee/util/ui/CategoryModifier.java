@@ -51,7 +51,7 @@ public class CategoryModifier extends CategorySettingRecipe {
 		public static final MapCodec<CategoryModifier> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.INT.optionalFieldOf("sort_order", 0).forGetter(CategoryModifier::sortOrder),
 				Patterns.CODEC.fieldOf("category").forGetter(CategoryModifier::category),
-				Patterns.CODEC.fieldOf("recipe").forGetter(CategoryModifier::category),
+				Patterns.CODEC.fieldOf("recipe").forGetter(CategoryModifier::recipe),
 				ELEMENTS_CODEC.optionalFieldOf("elements").forGetter(CategoryModifier::elements),
 				Codec.BOOL.optionalFieldOf("render_default", true).forGetter(CategoryModifier::renderDefault)
 		).apply(instance, CategoryModifier::new));
