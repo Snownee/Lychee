@@ -110,7 +110,7 @@ dependencies {
     modCompileOnlyApi("mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}")
     modImplementation("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}")
     // JEI 内嵌的 mezz_config 是嵌套 jar，开发环境不会自动加载
-    modRuntimeOnly("net.mezzdev.config:mezz_config-${project.minecraft_version}-fabric:0.6.6")
+    modRuntimeOnly("net.mezzdev.config:mezz_config-${project.minecraft_version}-fabric:0.7.1")
 
     modImplementation annotationProcessor("maven.modrinth:kiwi:${project.kiwi_version}+fabric")
 

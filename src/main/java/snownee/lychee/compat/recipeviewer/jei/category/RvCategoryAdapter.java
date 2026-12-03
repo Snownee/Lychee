@@ -2,13 +2,12 @@ package snownee.lychee.compat.recipeviewer.jei.category;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2fc;
 
-import com.google.common.collect.Maps;
+import com.google.common.collect.Lists;
 
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
@@ -16,6 +15,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -26,6 +26,8 @@ import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -102,68 +104,87 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 
 	private void actionSlot(IRecipeLayoutBuilder builder, PostAction action, float x, float y) {
 		var slotBuilder = builder.addSlot(RecipeIngredientRole.OUTPUT, (int) (x + 1), (int) (y + 1));
-		var itemMap = Maps.<ItemStack, PostAction>newIdentityHashMap();
-		buildActionSlot(builder, slotBuilder, action, itemMap);
-		slotBuilder.addRichTooltipCallback((view, tooltip) -> {
-			var displayedIngredient = view.getDisplayedIngredient();
-			if (displayedIngredient.isEmpty()) {
-				return;
-			}
-			var raw = displayedIngredient.get().getIngredient();
-			if (!itemMap.containsKey(raw)) {
-				return;
-			}
-			tooltip.clear();
-			raw = itemMap.get(raw);
-			List<Component> list;
-			var player = Minecraft.getInstance().player;
-			if (action instanceof RandomSelect randomSelect) {
-				list = ActionRenderer.getTooltipsFromRandom(randomSelect, (PostAction) raw, player);
-			} else {
-				list = ActionRenderer.of(action).getTooltips(action, player);
-			}
-			tooltip.addAll(list);
-		});
+		List<PostAction> slotActions = Lists.newArrayList();
+		buildActionSlot(builder, slotBuilder, action, slotActions);
+		if (action instanceof CompoundAction) {
+			slotBuilder.addRichTooltipCallback((view, tooltip) -> {
+				var displayedAction = getDisplayedAction(view, slotActions);
+				if (displayedAction == null) {
+					return;
+				}
+				tooltip.clear();
+				var player = Minecraft.getInstance().player;
+				List<Component> list;
+				if (action instanceof RandomSelect randomSelect) {
+					list = ActionRenderer.getTooltipsFromRandom(randomSelect, displayedAction, player);
+				} else {
+					list = ActionRenderer.of(action).getTooltips(action, player);
+				}
+				tooltip.addAll(list);
+			});
+		}
 		SlotType slotType = action.conditions().showingCount() == 0 ? SlotType.NORMAL : SlotType.CHANCE;
 		slotBuilder.setBackground(LycheeJEIPlugin.slot(slotType), -1, -1);
+	}
+
+	// JEI copies ItemStacks when building a slot, so match the displayed ingredient by identity in the
+	// slot's ingredient list, whose order is the same as the order used in buildActionSlot
+	private static @Nullable PostAction getDisplayedAction(IRecipeSlotView view, List<PostAction> slotActions) {
+		var displayed = view.getDisplayedIngredient().orElse(null);
+		if (displayed == null) {
+			return null;
+		}
+		var allIngredients = view.getAllIngredientsList();
+		for (var i = 0; i < allIngredients.size() && i < slotActions.size(); i++) {
+			if (allIngredients.get(i) == displayed) {
+				return slotActions.get(i);
+			}
+		}
+		return null;
 	}
 
 	private void buildActionSlot(
 			IRecipeLayoutBuilder builder,
 			IRecipeSlotBuilder slotBuilder,
 			PostAction action,
-			Map<ItemStack, PostAction> itemMap) {
+			List<PostAction> slotActions) {
 		switch (action) {
 			case DropItem dropItem -> {
 				slotBuilder.addItemStack(dropItem.itemStack());
 				if (action.commonProperties().icon() != null || action.commonProperties().conditions().hasShowingConditions()) {
 					slotBuilder.setCustomRenderer(
 							VanillaTypes.ITEM_STACK, new IIngredientRenderer<>() {
+								@SuppressWarnings("removal")
 								@Override
 								public void render(GuiGraphics guiGraphics, ItemStack ingredient) {
 									PostActionIngredientRenderer.INSTANCE.render(guiGraphics, action);
 								}
 
 								@Override
-								public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, TooltipFlag tooltipFlag) {
-									PostActionIngredientRenderer.INSTANCE.getTooltip(tooltip, action, tooltipFlag);
+								public void getTooltip(
+										ITooltipBuilder tooltip,
+										ItemStack ingredient,
+										Item.TooltipContext tooltipContext,
+										@Nullable Player player,
+										TooltipFlag tooltipFlag) {
+									PostActionIngredientRenderer.INSTANCE.getTooltip(tooltip, action, tooltipContext, player, tooltipFlag);
 								}
 
 								@SuppressWarnings("removal")
 								@Override
 								public List<Component> getTooltip(ItemStack ingredient, TooltipFlag tooltipFlag) {
-									return List.of();
+									return PostActionIngredientRenderer.INSTANCE.getTooltip(action, tooltipFlag);
 								}
 							});
 				}
-				itemMap.put(dropItem.itemStack(), dropItem);
+				slotActions.add(dropItem);
 			}
 			case CompoundAction compoundAction -> {
 				compoundAction.getChildActions().filter(it -> !it.hidden()).forEach(child -> buildActionSlot(
 						builder,
 						slotBuilder,
 						child,
-						itemMap));
+						slotActions));
 			}
 			default -> {
 				slotBuilder.addIngredient(LycheeJEIPlugin.POST_ACTION, action);
@@ -171,6 +192,7 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 				if (!outputItems.isEmpty()) {
 					builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(outputItems);
 				}
+				slotActions.add(action);
 			}
 		}
 	}
