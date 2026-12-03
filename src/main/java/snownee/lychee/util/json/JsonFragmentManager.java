@@ -1,6 +1,7 @@
 package snownee.lychee.util.json;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import com.google.common.collect.Maps;
@@ -13,7 +14,6 @@ import com.google.gson.JsonObject;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
 import snownee.lychee.Lychee;
 
 public class JsonFragmentManager {
@@ -47,16 +47,17 @@ public class JsonFragmentManager {
 	}
 
 	public JsonElement getOrLoad(ResourceLocation id) {
-		return fragments.computeIfAbsent(id, k -> {
-			try {
-				JsonObject fragment = GSON.fromJson(
-						resourceManager.getResourceOrThrow(idConverter.idToFile(id)).openAsReader(),
-						JsonObject.class);
-				return GsonHelper.getAsJsonObject(fragment, "value");
-			} catch (Exception e) {
-				Lychee.LOGGER.error("Failed to load fragment " + id, e);
-				return null;
-			}
-		});
+		return fragments.computeIfAbsent(
+				id, k -> {
+					try {
+						JsonObject fragment = GSON.fromJson(
+								resourceManager.getResourceOrThrow(idConverter.idToFile(k)).openAsReader(),
+								JsonObject.class);
+						return Objects.requireNonNull(fragment.get("value"));
+					} catch (Exception e) {
+						Lychee.LOGGER.error("Failed to load fragment {}", k, e);
+						return null;
+					}
+				});
 	}
 }
