@@ -49,11 +49,7 @@ public record RemoveComponent(
 		for (int targetIndex : targetIndexes) {
 			ItemStack targetItem = itemHolders.get(targetIndex).get();
 			for (DataComponentType<?> type : component.isEmpty() ? targetItem.getComponents().keySet() : component) {
-				Object sourceComponent = targetItem.get(type);
-				if (sourceComponent != null) {
-					//noinspection unchecked,rawtypes
-					targetItem.set((DataComponentType) type, sourceComponent);
-				}
+				targetItem.remove(type);
 			}
 		}
 	}
