@@ -24,6 +24,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 import snownee.kiwi.util.resource.AlternativesFileToIdConverter;
 import snownee.kiwi.util.resource.OneTimeLoader;
+import snownee.lychee.Lychee;
 import snownee.lychee.LycheeConfig;
 import snownee.lychee.util.json.JsonFragmentManager;
 
@@ -70,7 +71,7 @@ public final class RecipeResourceManager implements ResourceManager {
 			if (fragmentManager == null) {
 				fragmentManager = new JsonFragmentManager(delegate);
 			}
-			result.replaceAll((id, resource) -> applyFragments(resource));
+			result.replaceAll(this::applyFragments);
 		}
 		result.putAll(yamlResources());
 		return result;
@@ -86,14 +87,23 @@ public final class RecipeResourceManager implements ResourceManager {
 		return delegate.listPacks();
 	}
 
-	private Resource applyFragments(Resource resource) {
-		JsonElement json;
-		try (var reader = resource.openAsReader()) {
-			json = JsonFragmentManager.GSON.fromJson(reader, JsonElement.class);
+	private Resource applyFragments(Identifier id, Resource resource) {
+		String content;
+		try {
+			content = resource.readAllAsString();
 		} catch (IOException e) {
+			Lychee.LOGGER.error("Failed to read recipe {} from pack {}", id, resource.sourcePackId(), e);
 			throw new UncheckedIOException(e);
 		}
-		fragmentManager.process(json);
+		var source = new JsonFragmentManager.Source(id, resource.sourcePackId(), content);
+		JsonElement json;
+		try {
+			json = JsonFragmentManager.GSON.fromJson(content, JsonElement.class);
+			fragmentManager.process(json, source);
+		} catch (RuntimeException e) {
+			Lychee.LOGGER.error("Failed to apply fragments to recipe" + source.describe(), e);
+			throw e;
+		}
 		byte[] data = JsonFragmentManager.GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
 		return new Resource(resource.source(), () -> new ByteArrayInputStream(data), resource::metadata);
 	}
@@ -119,13 +129,16 @@ public final class RecipeResourceManager implements ResourceManager {
 		Map<Identifier, Resource> result = new HashMap<>(recipes.size());
 		for (Map.Entry<Identifier, JsonElement> entry : recipes.entrySet()) {
 			Identifier id = entry.getKey();
-			Resource source = files.get(lister.idToFile(id));
+			Identifier file = lister.idToFile(id);
+			Resource source = files.get(file);
 			if (source == null) {
 				continue;
 			}
 			JsonElement json = entry.getValue();
 			if (fragmentManager != null) {
-				fragmentManager.process(json);
+				fragmentManager.process(
+						json,
+						new JsonFragmentManager.Source(file, source.sourcePackId(), JsonFragmentManager.GSON.toJson(json)));
 			}
 			byte[] data = JsonFragmentManager.GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
 			result.putIfAbsent(

@@ -25,12 +25,12 @@ public abstract class ResourceManagerRegistryLoadTaskMixin {
 
 	@Inject(method = "load", at = @At("HEAD"))
 	private void lychee_wrapRecipeResources(
-			RegistryOps.RegistryInfoLookup lookup,
+			RegistryOps.RegistryInfoLookup context,
 			Executor executor,
 			CallbackInfoReturnable<CompletableFuture<?>> cir) {
 		if (resourceManager instanceof RecipeResourceManager) {
 			return;
 		}
-		resourceManager = new RecipeResourceManager(resourceManager, lookup);
+		resourceManager = new RecipeResourceManager(resourceManager, context);
 	}
 }
