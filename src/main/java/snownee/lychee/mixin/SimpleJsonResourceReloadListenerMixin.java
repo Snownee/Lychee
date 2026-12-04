@@ -93,7 +93,15 @@ public class SimpleJsonResourceReloadListenerMixin {
 					ExtraCodecs.JSON,
 					new OneTimeLoader.Context(registryInfo));
 			if (fragmentManager != null) {
-				yamlRecipes.values().forEach(fragmentManager::process);
+				for (Map.Entry<Identifier, JsonElement> entry : yamlRecipes.entrySet()) {
+					JsonElement json = entry.getValue();
+					fragmentManager.process(
+							json,
+							new JsonFragmentManager.Source(
+									yamlLister.idToFile(entry.getKey()),
+									null,
+									JsonFragmentManager.GSON.toJson(json)));
+				}
 			}
 			for (Map.Entry<Identifier, JsonElement> entry : yamlRecipes.entrySet()) {
 				Identifier id = entry.getKey();
