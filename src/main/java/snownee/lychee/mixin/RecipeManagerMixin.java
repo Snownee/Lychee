@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.google.gson.JsonObject;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -29,7 +31,13 @@ public class RecipeManagerMixin {
 		if (LycheeConfig.enableFragment && object != null) {
 			JsonFragmentManager fragmentManager = CommonProxy.fragmentManagerProvider.get();
 			if (fragmentManager != null) {
-				fragmentManager.process(object);
+				Identifier recipeId = id.identifier();
+				fragmentManager.process(
+						object,
+						new JsonFragmentManager.Source(
+								recipeId.withPath(Registries.elementsDirPath(Registries.RECIPE) + "/" + recipeId.getPath() + ".json"),
+								null,
+								JsonFragmentManager.GSON.toJson(object)));
 			}
 		}
 	}
