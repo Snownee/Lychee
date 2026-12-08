@@ -7,7 +7,7 @@
 		"ChunkMapAccess",
 		"CraftingMenuAccess",
 		"DataResultMixin",
-		"DefaultDispenseItemBehaviorMixin",
+		"DropItemDispenseBehaviorMixin",
 		"EntityAccess",
 		"EntityMixin",
 		"ItemEntityAccess",

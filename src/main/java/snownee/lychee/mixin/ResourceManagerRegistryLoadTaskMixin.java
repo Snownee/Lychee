@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceManagerRegistryLoadTask;
 import net.minecraft.server.packs.resources.ResourceManager;
 import snownee.lychee.util.RecipeResourceManager;
@@ -25,7 +25,7 @@ public abstract class ResourceManagerRegistryLoadTaskMixin {
 
 	@Inject(method = "load", at = @At("HEAD"))
 	private void lychee_wrapRecipeResources(
-			RegistryOps.RegistryInfoLookup context,
+			HolderGetter.Provider context,
 			Executor executor,
 			CallbackInfoReturnable<CompletableFuture<?>> cir) {
 		if (resourceManager instanceof RecipeResourceManager) {

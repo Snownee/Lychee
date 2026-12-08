@@ -12,6 +12,7 @@ import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.KeyEvent;
@@ -85,6 +86,16 @@ public class RenderElementAdapter extends WidgetWithBounds {
 	@Override
 	public Rectangle getBounds() {
 		return bounds;
+	}
+
+	/**
+	 * REI is still built against the pre-26.4 {@code Renderable} contract, where the render state was extracted with the
+	 * mouse position and partial tick as arguments. Minecraft now hands them over through the extractor itself, so the
+	 * 26.4 entry point has to be implemented here to forward them.
+	 */
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		render(GuiGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
 	}
 
 	@Override

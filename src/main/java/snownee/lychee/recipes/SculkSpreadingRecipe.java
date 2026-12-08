@@ -93,7 +93,7 @@ public class SculkSpreadingRecipe extends LycheeRecipe<LycheeContext> implements
 			SculkSpreadingRecipe::commonProperties,
 			BlockPredicate.STREAM_CODEC,
 			SculkSpreadingRecipe::blockPredicate,
-			ByteBufCodecs.fromCodec(IntProviders.CODEC),
+			ByteBufCodecs.fromCodecWithRegistries(IntProviders.CODEC),
 			SculkSpreadingRecipe::chargeProvider,
 			SculkSpreadingRecipe::new);
 }

@@ -150,7 +150,7 @@ public class VoxelElementRenderer extends PictureInPictureRenderer<VoxelElementR
 	private static QuadInstance copyInstance(QuadInstance instance) {
 		QuadInstance copy = new QuadInstance();
 		for (int i = 0; i < 4; i++) {
-			copy.setColor(i, instance.getColor(i));
+			copy.setColor(instance.getColor());
 			copy.setLightCoords(i, instance.getLightCoords(i));
 		}
 		copy.setOverlayCoords(OverlayTexture.NO_OVERLAY);

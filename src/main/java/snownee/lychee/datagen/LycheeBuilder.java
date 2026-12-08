@@ -436,7 +436,7 @@ public interface LycheeBuilder {
 		return new SizedIngredient(i, count);
 	}
 
-	static <E> Optional<HolderGetter<E>> getter(ResourceKey<? extends Registry<? extends E>> registryKey) {
+	static <E> Optional<? extends HolderGetter<E>> getter(ResourceKey<? extends Registry<? extends E>> registryKey) {
 		return Objects.requireNonNull(registryOps.get()).getter(registryKey);
 	}
 

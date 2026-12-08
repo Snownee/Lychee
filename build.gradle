@@ -72,13 +72,17 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    implementation("dev.architectury:architectury-fabric:${project.architectury_version}")
+    // Architectury 26.3 injects into command internals that 26.4 replaced, so it cannot run on 26.4 yet.
+    // It is only used by the (currently compile-only) REI integration.
+    compileOnly("dev.architectury:architectury-fabric:${project.architectury_version}")
     api("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
     implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 
-    implementation "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+    // REI has no 26.4 build yet: keep the 26.3 API for compiling, but keep it out of the dev runtime
+    // because its mod metadata still requires Minecraft 26.3
+    compileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
 
     // https://modrinth.com/mod/kiwi/versions
     implementation annotationProcessor("maven.modrinth:kiwi:${project.kiwi_version}+fabric")
@@ -86,7 +90,8 @@ dependencies {
 //    annotationProcessor "libs:Kiwi-mc26.1-Fabric:26.0.15"
 
 //    compileOnlyApi "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
-    implementation "mezz.jei:jei-26.3-fabric:${jei_version}"
+    // JEI (and its mezz_config) has no 26.4 build yet, same reasoning as REI above
+    compileOnly "mezz.jei:jei-26.3-fabric:${jei_version}"
 
     // https://modrinth.com/mod/jade/versions
     implementation "maven.modrinth:jade:${jade_version}+fabric"

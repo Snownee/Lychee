@@ -124,7 +124,7 @@ final class SimParticle {
 	}
 
 	BlockVolume.Particle snapshot(TextureAtlas atlas, float partialTick) {
-		float quadSize = growFast ? size * Mth.clamp((age + partialTick) / lifetime * 32F, 0F, 1F) : size;
+		float quadSize = growFast ? size * Math.clamp((age + partialTick) / lifetime * 32F, 0F, 1F) : size;
 		int frame = sprites.length == 1
 				? 0
 				: Math.min(sprites.length - 1, age * (sprites.length - 1) / lifetime);

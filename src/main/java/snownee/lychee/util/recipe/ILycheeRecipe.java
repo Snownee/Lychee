@@ -10,7 +10,6 @@ import org.jspecify.annotations.Nullable;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.advancements.predicates.BlockPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -165,7 +164,7 @@ public interface ILycheeRecipe<C extends RecipeInput> extends Recipe<C>, Context
 		if (!maxRepeats().isAny()) {
 			times = BoundsExtensions.random(maxRepeats(), ctx.get(LycheeContextKey.RANDOM));
 		}
-		return Mth.clamp(times, 1, max);
+		return Math.clamp(times, 1, max);
 	}
 
 	default Stream<PostAction> allActions() {

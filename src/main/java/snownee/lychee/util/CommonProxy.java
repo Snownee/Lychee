@@ -296,7 +296,8 @@ public class CommonProxy implements ModInitializer {
 		} catch (Exception exception) {
 			Lychee.LOGGER.error("Error trying to place block at {}", blockpos, exception);
 		}
-		return false;
+		// placing a block consumes the stack it is given, which tells the caller that it does not need to drop it
+		return pStack.isEmpty();
 	}
 
 	public static <T> String getTagTranslationKey(TagKey<T> key) {

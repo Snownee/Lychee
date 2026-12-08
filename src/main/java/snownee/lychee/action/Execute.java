@@ -59,9 +59,7 @@ public record Execute(PostActionCommonProperties commonProperties, String comman
 				level.getServer(),
 				entity);
 		for (int i = 0; i < times; i++) {
-			var commands = level.getServer().getCommands();
-			var parseResults = commands.getDispatcher().parse(command, commandSourceStack);
-			commands.performCommand(parseResults, command);
+			level.getServer().getCommands().performPrefixedCommand(commandSourceStack, command);
 		}
 	}
 

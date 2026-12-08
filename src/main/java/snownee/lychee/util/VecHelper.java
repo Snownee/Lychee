@@ -163,8 +163,8 @@ public class VecHelper {
 
 	public static Vec3 clampComponentWise(Vec3 vec, float maxLength) {
 		return new Vec3(
-				Mth.clamp(vec.x, -maxLength, maxLength), Mth.clamp(vec.y, -maxLength, maxLength),
-				Mth.clamp(vec.z, -maxLength, maxLength)
+				Math.clamp(vec.x, -maxLength, maxLength), Math.clamp(vec.y, -maxLength, maxLength),
+				Math.clamp(vec.z, -maxLength, maxLength)
 		);
 	}
 

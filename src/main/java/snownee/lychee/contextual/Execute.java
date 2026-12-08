@@ -2,7 +2,6 @@ package snownee.lychee.contextual;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +9,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -63,9 +61,7 @@ public record Execute(String command, MinMaxBounds.Ints bounds) implements Conte
 				server,
 				entity
 		).withCallback((success, i) -> returnValue.setValue(i));
-		Commands cmds = server.getCommands();
-		ParseResults<CommandSourceStack> results = cmds.getDispatcher().parse(command, sourceStack);
-		cmds.performCommand(results, command);
+		server.getCommands().performPrefixedCommand(sourceStack, command);
 		return bounds.matches(returnValue.intValue()) ? times : 0;
 	}
 

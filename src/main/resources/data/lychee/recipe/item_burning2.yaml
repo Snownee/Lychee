@@ -39,7 +39,7 @@ post:
         dimension: the_end
         feature: igloo
         fluid:
-          fluids: minecraft:flowing_water
+          fluids: minecraft:water
         position:
           x:
             max: 1000

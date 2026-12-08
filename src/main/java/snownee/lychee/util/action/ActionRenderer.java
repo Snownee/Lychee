@@ -13,7 +13,7 @@ import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -157,7 +157,7 @@ public interface ActionRenderer<T extends PostAction> {
 		if (!action.hidden()) {
 			Identifier sprite = action.commonProperties().icon();
 			if (sprite != null) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+				graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16);
 				return;
 			}
 		}

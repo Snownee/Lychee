@@ -124,6 +124,6 @@ public class RenderElementAdapter implements IRecipeWidget, IJeiGuiEventListener
 		if (!(element instanceof GuiEventListener listener)) {
 			return false;
 		}
-		return listener.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+		return listener.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
 	}
 }

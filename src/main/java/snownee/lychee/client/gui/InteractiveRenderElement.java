@@ -41,7 +41,7 @@ public class InteractiveRenderElement extends RenderElement implements WrapperRe
 	}
 
 	public static void produceClickSound() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 	}
 
 	@Override

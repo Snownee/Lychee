@@ -71,7 +71,7 @@ public record LycheeRecipeCommonProperties(
 					LycheeRecipeCommonProperties::conditions,
 					PostAction.STREAM_LIST_CODEC,
 					LycheeRecipeCommonProperties::postActions,
-					ByteBufCodecs.fromCodec(MinMaxBounds.Ints.CODEC),
+					ByteBufCodecs.fromCodecWithRegistries(MinMaxBounds.Ints.CODEC),
 					LycheeRecipeCommonProperties::maxRepeats,
 					LycheeRecipeCommonProperties::new
 			);

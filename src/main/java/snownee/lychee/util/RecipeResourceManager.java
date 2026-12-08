@@ -15,9 +15,9 @@ import org.jspecify.annotations.Nullable;
 
 import com.google.gson.JsonElement;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -36,11 +36,11 @@ public final class RecipeResourceManager implements ResourceManager {
 	private static final String RECIPE_DIR = Registries.elementsDirPath(Registries.RECIPE);
 
 	private final ResourceManager delegate;
-	private final RegistryOps.RegistryInfoLookup registryLookup;
+	private final HolderGetter.Provider registryLookup;
 	private @Nullable JsonFragmentManager fragmentManager;
 	private @Nullable Map<Identifier, Resource> yamlResources;
 
-	public RecipeResourceManager(ResourceManager delegate, RegistryOps.RegistryInfoLookup registryLookup) {
+	public RecipeResourceManager(ResourceManager delegate, HolderGetter.Provider registryLookup) {
 		this.delegate = delegate;
 		this.registryLookup = registryLookup;
 	}

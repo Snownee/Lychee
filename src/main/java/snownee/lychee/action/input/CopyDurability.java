@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import snownee.lychee.context.ActionContext;
 import snownee.lychee.util.Reference;
@@ -62,7 +61,7 @@ public record CopyDurability(
 			ItemStack targetItem = itemHolders.get(targetIndex).get();
 			if (targetItem.isDamageableItem()) {
 				int newDamage = targetItem.getMaxDamage() - Math.round(durabilityPercentage * targetItem.getMaxDamage());
-				targetItem.setDamageValue(Mth.clamp(newDamage, 0, targetItem.getMaxDamage()));
+				targetItem.setDamageValue(Math.clamp(newDamage, 0, targetItem.getMaxDamage()));
 			}
 		}
 	}

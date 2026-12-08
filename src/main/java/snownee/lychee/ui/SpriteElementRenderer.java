@@ -1,7 +1,7 @@
 package snownee.lychee.ui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import snownee.lychee.client.gui.RenderElement;
 
@@ -26,15 +26,10 @@ public class SpriteElementRenderer extends RenderElement {
 		int x = Math.round(x() + xOff);
 		float yOff = (height() - height) * 0.5F;
 		int y = Math.round(y() + yOff);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, width, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, id, x, y, width, height);
 	}
 
 	public static SpriteElementRenderer create(SpriteElement element) {
 		return new SpriteElementRenderer(element.id(), element.scale());
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		render(graphics);
 	}
 }

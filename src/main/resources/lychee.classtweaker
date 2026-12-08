@@ -12,13 +12,9 @@ accessible method net/minecraft/client/particle/DripParticle$DripstoneFallAndLan
 accessible class net/minecraft/client/particle/DripParticle$DripHangParticle
 accessible method net/minecraft/client/particle/DripParticle$DripHangParticle <init> (Lnet/minecraft/client/multiplayer/ClientLevel;DDDLnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
 
-accessible field net/minecraft/world/level/block/DropperBlock DISPENSE_BEHAVIOUR Lnet/minecraft/core/dispenser/DispenseItemBehavior;
-
 accessible class net/minecraft/advancements/predicates/LocationPredicate$PositionPredicate
 
 accessible field net/minecraft/world/entity/item/FallingBlockEntity blockState Lnet/minecraft/world/level/block/state/BlockState;
-
-accessible field net/minecraft/world/Difficulty BY_ID Ljava/util/function/IntFunction;
 
 accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
 

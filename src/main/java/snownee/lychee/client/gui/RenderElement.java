@@ -132,7 +132,7 @@ public abstract class RenderElement implements ScreenElement, Renderable {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		render(graphics);
 	}
 
