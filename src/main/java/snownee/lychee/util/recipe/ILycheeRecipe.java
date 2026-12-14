@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import snownee.kiwi.recipe.SizedIngredient;
+import snownee.lychee.context.ActionContext;
 import snownee.lychee.util.BoundsExtensions;
 import snownee.lychee.util.IngredientCollection;
 import snownee.lychee.util.NonNullListExtensions;
@@ -160,13 +161,22 @@ public interface ILycheeRecipe<C extends RecipeInput> extends Recipe<C>, Context
 		return postActions().stream();
 	}
 
-	default void applyPostActions(LycheeContext context, int times) {
-		if (!context.level().isClientSide()) {
-			final var actionContext = context.get(LycheeContextKey.ACTION);
-			actionContext.reset();
-			actionContext.appendActions(context, postActions().stream(), times);
-			actionContext.run(context);
+	/**
+	 * Runs the post actions on a derived context and returns the {@link ActionContext} they ran on. The same
+	 * instance is published back into the given context, so code that reads the final state afterwards (e.g.
+	 * {@code avoidDefault}) keeps working. See {@link LycheeContext#derive()}.
+	 */
+	@Nullable
+	default ActionContext applyPostActions(LycheeContext context, int times) {
+		if (context.level().isClientSide()) {
+			return null;
 		}
+		var derived = context.derive();
+		var actionContext = derived.get(LycheeContextKey.ACTION);
+		actionContext.appendActions(derived, postActions().stream(), times);
+		actionContext.run(derived);
+		context.put(LycheeContextKey.ACTION, actionContext);
+		return actionContext;
 	}
 
 	default List<BlockPredicate> getBlockInputs() {

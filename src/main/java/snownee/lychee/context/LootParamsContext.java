@@ -30,6 +30,17 @@ public class LootParamsContext {
 		this.paramSet = paramSet;
 	}
 
+	/**
+	 * Shallow copy of this context, so that actions which mutate parameters (e.g. move_towards_face) cannot leak
+	 * into the caller's context while a delayed action chain is still running.
+	 */
+	public LootParamsContext copy() {
+		var copy = new LootParamsContext(level, paramSet);
+		copy.params.putAll(params);
+		copy.validated = validated;
+		return copy;
+	}
+
 	public Map<LootContextParam<?>, @Nullable Object> params() {
 		return params;
 	}

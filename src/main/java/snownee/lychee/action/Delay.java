@@ -39,6 +39,9 @@ public record Delay(PostActionCommonProperties commonProperties, float seconds) 
 			Lychee.LOGGER.error("Delay action called without data: {}", context);
 			return;
 		}
+		// The actions run on a derived context (see ILycheeRecipe#applyPostActions). Bind it to the marker so the
+		// paused chain is resumed on the very context it was paused on, not on the caller's one.
+		actionData.setContext(context);
 		actionData.addDelayedTicks((int) (seconds * 20));
 		actionContext.state = ActionContext.State.PAUSED;
 	}
