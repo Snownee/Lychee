@@ -25,3 +25,5 @@ run/*
 /logs
 /.factorypath
 /CHANGELOG.md
+/.vscode/settings.json
+/libs/*.jar
