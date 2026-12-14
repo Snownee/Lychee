@@ -1,0 +1,13 @@
+{
+    "type": "lychee:lightning_channeling",
+    "comment": "GameTest fixture: lightning_channeling",
+    "item_in": [
+        "minecraft:copper_ingot"
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:emerald"
+        }
+    ]
+}

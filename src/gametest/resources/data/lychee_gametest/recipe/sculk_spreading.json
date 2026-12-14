@@ -1,0 +1,12 @@
+{
+    "type": "lychee:sculk_spreading",
+    "comment": "GameTest fixture: sculk_spreading",
+    "block_in": "minecraft:diamond_block",
+    "charge": 2,
+    "post": [
+        {
+            "type": "place",
+            "block": "minecraft:gold_block"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: cycle_state_property and drop_xp actions",
+    "block_in": "minecraft:oak_stairs",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "cycle_state_property",
+            "block": "minecraft:oak_stairs",
+            "property": "half"
+        },
+        {
+            "type": "drop_xp",
+            "xp": 1
+        }
+    ]
+}

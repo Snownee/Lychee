@@ -1,0 +1,21 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: exit action",
+    "block_in": "minecraft:spruce_log",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:sugar"
+        },
+        {
+            "type": "exit"
+        },
+        {
+            "type": "drop_item",
+            "id": "minecraft:emerald"
+        }
+    ]
+}

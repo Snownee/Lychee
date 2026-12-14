@@ -1,0 +1,13 @@
+{
+    "type": "lychee:anvil_crafting",
+    "comment": "GameTest fixture: anvil_crafting",
+    "item_in": [
+        "minecraft:stone",
+        "minecraft:stone"
+    ],
+    "item_out": {
+        "id": "minecraft:emerald"
+    },
+    "level_cost": 1,
+    "material_cost": 1
+}

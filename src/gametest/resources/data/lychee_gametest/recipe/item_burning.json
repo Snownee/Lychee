@@ -1,0 +1,15 @@
+{
+    "type": "lychee:item_burning",
+    "comment": "GameTest fixture: item_burning",
+    "item_in": {
+        "ingredient": "minecraft:paper",
+        "count": 1
+    },
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:gold_nugget",
+            "count": 1
+        }
+    ]
+}

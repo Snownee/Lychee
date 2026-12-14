@@ -1,0 +1,31 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: if action",
+    "block_in": "minecraft:oak_log",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "if",
+            "contextual": [
+                {
+                    "type": "direction",
+                    "direction": "up"
+                }
+            ],
+            "then": [
+                {
+                    "type": "drop_item",
+                    "id": "minecraft:diamond"
+                }
+            ],
+            "else": [
+                {
+                    "type": "drop_item",
+                    "id": "minecraft:coal"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: damage_item action",
+    "block_in": "minecraft:iron_block",
+    "item_in": [
+        "minecraft:diamond_sword"
+    ],
+    "post": [
+        {
+            "type": "damage_item",
+            "damage": 3,
+            "target": "/item_in"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "type": "lychee:random_block_ticking",
+    "comment": "GameTest fixture: random_block_ticking",
+    "block_in": "minecraft:moss_block",
+    "post": [
+        {
+            "type": "place",
+            "block": "minecraft:dirt"
+        }
+    ]
+}

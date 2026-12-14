@@ -1,0 +1,24 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: insert_item and extract_item actions",
+    "block_in": "minecraft:barrel",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "insert_item",
+            "item": {
+                "id": "minecraft:diamond",
+                "count": 5
+            }
+        },
+        {
+            "type": "extract_item",
+            "item": {
+                "items": "minecraft:emerald"
+            },
+            "count": 1
+        }
+    ]
+}

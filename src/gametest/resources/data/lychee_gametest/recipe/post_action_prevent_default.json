@@ -1,0 +1,13 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: prevent_default action",
+    "block_in": "minecraft:deepslate",
+    "item_in": [
+        "minecraft:stick"
+    ],
+    "post": [
+        {
+            "type": "prevent_default"
+        }
+    ]
+}

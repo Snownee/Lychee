@@ -1,0 +1,13 @@
+{
+    "type": "lychee:item_exploding",
+    "comment": "GameTest fixture: item_exploding",
+    "item_in": [
+        "minecraft:coal"
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:diamond"
+        }
+    ]
+}

@@ -1,0 +1,17 @@
+{
+    "type": "lychee:block_clicking",
+    "comment": "GameTest fixture: block_clicking",
+    "block_in": "minecraft:note_block",
+    "item_in": [
+        {}
+    ],
+    "action": [
+        "abort"
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:gold_nugget"
+        }
+    ]
+}

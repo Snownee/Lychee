@@ -1,0 +1,15 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: explode action",
+    "block_in": "minecraft:dirt",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "explode",
+            "radius": 1.0,
+            "block_interaction": "block"
+        }
+    ]
+}

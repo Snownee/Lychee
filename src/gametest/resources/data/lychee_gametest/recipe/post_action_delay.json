@@ -1,0 +1,18 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: delay action",
+    "block_in": "minecraft:jungle_log",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "delay",
+            "s": 0.1
+        },
+        {
+            "type": "drop_item",
+            "id": "minecraft:diamond"
+        }
+    ]
+}

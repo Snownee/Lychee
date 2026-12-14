@@ -1,0 +1,30 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: execute, move and move_towards_face actions",
+    "block_in": "minecraft:dark_oak_log",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "execute",
+            "command": "setblock ~ ~4 ~ minecraft:gold_block"
+        },
+        {
+            "type": "move",
+            "offset": [
+                0,
+                1,
+                0
+            ]
+        },
+        {
+            "type": "move_towards_face",
+            "factor": 1.0
+        },
+        {
+            "type": "drop_item",
+            "id": "minecraft:diamond"
+        }
+    ]
+}

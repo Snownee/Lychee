@@ -1,0 +1,24 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: random action",
+    "block_in": "minecraft:acacia_log",
+    "item_in": [
+        {}
+    ],
+    "post": [
+        {
+            "type": "random",
+            "entries": [
+                {
+                    "type": "drop_item",
+                    "id": "minecraft:diamond",
+                    "count": 1
+                }
+            ],
+            "rolls": {
+                "min": 2,
+                "max": 2
+            }
+        }
+    ]
+}

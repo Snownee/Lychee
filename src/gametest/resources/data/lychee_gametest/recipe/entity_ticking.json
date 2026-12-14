@@ -1,0 +1,14 @@
+{
+    "type": "lychee:entity_ticking",
+    "comment": "GameTest fixture: entity_ticking",
+    "entity": {
+        "minecraft:entity_type": "minecraft:pig"
+    },
+    "interval": 1,
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:gold_nugget"
+        }
+    ]
+}

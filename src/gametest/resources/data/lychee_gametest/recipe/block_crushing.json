@@ -1,0 +1,19 @@
+{
+    "type": "lychee:block_crushing",
+    "comment": "GameTest fixture: block_crushing",
+    "falling_block": "minecraft:anvil",
+    "landing_block": "minecraft:basalt",
+    "item_in": [
+        {
+            "ingredient": "minecraft:amethyst_shard",
+            "count": 1
+        }
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:gold_nugget",
+            "count": 2
+        }
+    ]
+}

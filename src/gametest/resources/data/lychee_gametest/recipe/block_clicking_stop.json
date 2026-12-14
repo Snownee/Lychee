@@ -1,0 +1,16 @@
+{
+    "type": "lychee:block_clicking",
+    "comment": "GameTest fixture: block_clicking (stop)",
+    "item_in": [
+        {}
+    ],
+    "action": [
+        "stop"
+    ],
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:emerald"
+        }
+    ]
+}

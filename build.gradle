@@ -65,6 +65,35 @@ fabricApi {
         createSourceSet = true
         strictValidation = true
     }
+    configureTests {
+        createSourceSet = true
+        modId = "lychee_gametest"
+        enableClientGameTests = false
+    }
+}
+
+// In-game tests: `./gradlew runGameTest`. Loom wires runGameTest into `check` (so `build` runs it too);
+// use `-x runGameTest` to skip it. `-PgametestFilter=<vanilla test selector>` runs a subset.
+def gameTestReport = layout.buildDirectory.file("test-results/gametest/TEST-gametest.xml")
+
+loom.runs.named("gameTest") {
+    jvmArguments.add("-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile.absolutePath}")
+    def filter = providers.gradleProperty("gametestFilter")
+    if (filter.isPresent()) {
+        jvmArguments.add("-Dfabric-api.gametest.filter=${filter.get()}")
+    }
+}
+
+tasks.named("runGameTest") {
+    doLast {
+        def report = gameTestReport.get().asFile
+        if (!report.isFile()) {
+            throw new GradleException("GameTest XML report missing: ${report}")
+        }
+        if (!report.getText("UTF-8").contains("<testcase")) {
+            throw new GradleException("No GameTest cases ran; check the lychee_gametest entrypoint and -PgametestFilter")
+        }
+    }
 }
 
 dependencies {

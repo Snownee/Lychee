@@ -1,0 +1,11 @@
+{
+    "type": "lychee:block_exploding",
+    "comment": "GameTest fixture: block_exploding",
+    "block_in": "minecraft:redstone_block",
+    "post": [
+        {
+            "type": "drop_item",
+            "id": "minecraft:emerald"
+        }
+    ]
+}

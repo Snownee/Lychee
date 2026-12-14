@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "lychee_gametest",
+	"version": "1.0.0",
+	"name": "Lychee Game Tests",
+	"description": "Dev-only in-game tests for Lychee, run by Fabric's GameTest support.",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"snownee.lychee.gametest.RecipeLoadingTests",
+			"snownee.lychee.gametest.ItemBurningTests",
+			"snownee.lychee.gametest.BlockCrushingTests",
+			"snownee.lychee.gametest.RandomBlockTickingTests",
+			"snownee.lychee.gametest.InteractionTests",
+			"snownee.lychee.gametest.EntityTickingTests",
+			"snownee.lychee.gametest.ItemInsideTests",
+			"snownee.lychee.gametest.ExplosionTests",
+			"snownee.lychee.gametest.LightningChannelingTests",
+			"snownee.lychee.gametest.AnvilCraftingTests",
+			"snownee.lychee.gametest.SculkSpreadingTests",
+			"snownee.lychee.gametest.PostActionTests"
+		]
+	},
+	"depends": {
+		"minecraft": ">=26.4-",
+		"java": ">=25",
+		"lychee": "*",
+		"fabric-api": "*"
+	}
+}

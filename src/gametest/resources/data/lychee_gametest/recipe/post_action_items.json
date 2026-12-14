@@ -1,0 +1,19 @@
+{
+    "type": "lychee:block_interacting",
+    "comment": "GameTest fixture: add_item_cooldown and set_item actions",
+    "block_in": "minecraft:gold_block",
+    "item_in": [
+        "minecraft:stick"
+    ],
+    "post": [
+        {
+            "type": "add_item_cooldown",
+            "s": 1.0
+        },
+        {
+            "type": "set_item",
+            "id": "minecraft:diamond",
+            "target": "/item_in"
+        }
+    ]
+}

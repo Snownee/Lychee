@@ -1,0 +1,12 @@
+{
+    "type": "lychee:dripstone_dripping",
+    "comment": "GameTest fixture: dripstone_dripping",
+    "source_block": "minecraft:water",
+    "target_block": "minecraft:sponge",
+    "post": [
+        {
+            "type": "place",
+            "block": "minecraft:wet_sponge"
+        }
+    ]
+}
