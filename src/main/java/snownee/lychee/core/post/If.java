@@ -30,6 +30,7 @@ public class If extends PostAction implements CompoundAction {
 	public final boolean canRepeat;
 	public final boolean hidden;
 	public final boolean preventSync;
+	public final boolean canChangeContext;
 
 	public If(PostAction[] successEntries, PostAction[] failureEntries) {
 		this.successEntries = successEntries;
@@ -37,6 +38,7 @@ public class If extends PostAction implements CompoundAction {
 		canRepeat = getChildActions().allMatch(PostAction::canRepeat);
 		hidden = getChildActions().allMatch(PostAction::isHidden);
 		preventSync = getChildActions().allMatch(PostAction::preventSync);
+		canChangeContext = getChildActions().anyMatch(PostAction::canChangeContext);
 	}
 
 	public void getConsequenceTooltips(List<Component> list, PostAction[] actions, String translation) {
@@ -101,6 +103,11 @@ public class If extends PostAction implements CompoundAction {
 	@Override
 	public boolean preventSync() {
 		return preventSync;
+	}
+
+	@Override
+	public boolean canChangeContext() {
+		return canChangeContext;
 	}
 
 	@Override

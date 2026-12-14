@@ -146,6 +146,11 @@ public class RandomSelect extends PostAction implements CompoundAction {
 	}
 
 	@Override
+	public boolean canChangeContext() {
+		return canChangeContext;
+	}
+
+	@Override
 	public void validate(ILycheeRecipe<?> recipe, ILycheeRecipe.NBTPatchContext patchContext) {
 		for (PostAction action : entries) {
 			Preconditions.checkArgument(action.getClass() != NBTPatch.class, "NBTPatch cannot be used in RandomSelect");
