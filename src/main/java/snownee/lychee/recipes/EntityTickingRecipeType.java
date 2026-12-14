@@ -77,8 +77,8 @@ public class EntityTickingRecipeType extends LycheeRecipeType<EntityTickingRecip
 			if (recipe.withoutTypePredicate().matches(level, entity.position(), entity) && recipe.test(recipe, context, 1) > 0 &&
 					recipe.matches(context, level)) {
 				context.put(recipeHolder);
-				recipe.applyPostActions(context, 1);
-				boolean avoidDefault = context.get(LycheeContextKey.ACTION).avoidDefault;
+				var actionContext = recipe.applyPostActions(context, 1);
+				boolean avoidDefault = actionContext != null && actionContext.avoidDefault;
 				context.removeAllExcept(PRESERVED_KEYS);
 				if (avoidDefault) {
 					break;

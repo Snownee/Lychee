@@ -97,10 +97,11 @@ public class DripstoneRecipe extends LycheeRecipe<LycheeContext> implements Bloc
 		((LocationPredicate$BuilderAccess) builder).setBlock(Optional.of(recipe.value().targetBlock));
 		var check = (LocationCheck) LocationCheck.checkLocation(builder).build();
 		var exit = new Exit(new PostActionCommonProperties(new ContextualHolder(List.of(new Not(new Location(check)))), Optional.empty()));
-		var actionContext = context.get(LycheeContextKey.ACTION);
-		actionContext.appendAction(context, exit, 1);
-		actionContext.appendAction(context, new Delay(j / 20F), 1);
-		actionContext.run(context);
+		var derived = context.derive();
+		var actionContext = derived.get(LycheeContextKey.ACTION);
+		actionContext.appendAction(derived, exit, 1);
+		actionContext.appendAction(derived, new Delay(j / 20F), 1);
+		actionContext.run(derived);
 		return true;
 	}
 

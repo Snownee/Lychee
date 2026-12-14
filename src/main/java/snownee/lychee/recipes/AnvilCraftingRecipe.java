@@ -142,10 +142,10 @@ public class AnvilCraftingRecipe extends LycheeRecipe<LycheeContext> {
 		}
 
 		context.get(LycheeContextKey.ITEM).replace(2, result);
-		final var actionContext = context.get(LycheeContextKey.ACTION);
-		actionContext.reset();
-		actionContext.appendActions(context, assemblingActions.stream(), 1);
-		actionContext.run(context);
+		var derived = context.derive();
+		var actionContext = derived.get(LycheeContextKey.ACTION);
+		actionContext.appendActions(derived, assemblingActions.stream(), 1);
+		actionContext.run(derived);
 		return context.getItem(2);
 	}
 

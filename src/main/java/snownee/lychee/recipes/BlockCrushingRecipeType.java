@@ -74,8 +74,6 @@ public class BlockCrushingRecipeType extends BlockKeyableRecipeType<BlockCrushin
 		lootParams.set(LycheeLootContextParams.BLOCK_POS, pos);
 		lootParams.validate();
 
-		final var actionContext = context.get(LycheeContextKey.ACTION);
-
 		var matchedAny = false;
 		var loop = 0;
 		major:
@@ -103,8 +101,8 @@ public class BlockCrushingRecipeType extends BlockKeyableRecipeType<BlockCrushin
 								}
 							}
 						}
-						match.get().value().applyPostActions(context, times);
-						if (actionContext.avoidDefault) {
+						var actionContext = match.get().value().applyPostActions(context, times);
+						if (actionContext != null && actionContext.avoidDefault) {
 							((LycheeFallingBlockEntity) entity).lychee$cancelDrop();
 						}
 						final var alreadySentParticles = Sets.newHashSet();

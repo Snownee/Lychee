@@ -34,6 +34,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import snownee.lychee.Lychee;
 import snownee.lychee.RecipeSerializers;
 import snownee.lychee.RecipeTypes;
+import snownee.lychee.context.ActionContext;
 import snownee.lychee.context.CraftingContainerLocation;
 import snownee.lychee.context.CraftingContext;
 import snownee.lychee.mixin.recipes.crafting.ShapedRecipeAccess;
@@ -218,10 +219,10 @@ public class ShapedCraftingRecipe implements ILycheeRecipe<CraftingInput>, Craft
 			Lychee.LOGGER.warn("Failed to get context for recipe {} when assembling", input.items());
 			return ItemStack.EMPTY;
 		}
-		final var actionContext = context.get(LycheeContextKey.ACTION);
-		actionContext.reset();
-		actionContext.appendActions(context, assemblingActions.stream(), 1);
-		actionContext.run(context);
+		var derived = context.derive();
+		var actionContext = derived.get(LycheeContextKey.ACTION);
+		actionContext.appendActions(derived, assemblingActions.stream(), 1);
+		actionContext.run(derived);
 		return context.getItem(context.size() - 1);
 	}
 
@@ -261,11 +262,13 @@ public class ShapedCraftingRecipe implements ILycheeRecipe<CraftingInput>, Craft
 	}
 
 	@Override
-	public void applyPostActions(LycheeContext context, int times) {
-		final var actionContext = context.get(LycheeContextKey.ACTION);
-		actionContext.reset();
-		actionContext.appendActions(context, postActions().stream(), 1);
-		actionContext.run(context);
+	public ActionContext applyPostActions(LycheeContext context, int times) {
+		var derived = context.derive();
+		var actionContext = derived.get(LycheeContextKey.ACTION);
+		actionContext.appendActions(derived, postActions().stream(), 1);
+		actionContext.run(derived);
+		context.put(LycheeContextKey.ACTION, actionContext);
+		return actionContext;
 	}
 
 	@Nullable

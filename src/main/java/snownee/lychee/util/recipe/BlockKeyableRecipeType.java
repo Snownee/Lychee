@@ -131,7 +131,6 @@ public class BlockKeyableRecipeType<R extends BlockKeyableRecipe> extends Lychee
 				ItemStackHolderCollection.Inventory.of(context, stack, otherStack)
 		);
 		final var itemContext = context.get(LycheeContextKey.ITEM);
-		final var actionContext = context.get(LycheeContextKey.ACTION);
 
 		final Iterable<RecipeHolder<R>> iterable = mergeAnyBlockRecipes(recipes);
 		for (final var recipeHolder : iterable) {
@@ -162,8 +161,8 @@ public class BlockKeyableRecipeType<R extends BlockKeyableRecipe> extends Lychee
 						}
 					}
 					times = recipe.getRandomRepeats(Math.max(1, times), context);
-					recipe.applyPostActions(context, times);
-					itemContext.postApply(!actionContext.avoidDefault, times);
+					var actionContext = recipe.applyPostActions(context, times);
+					itemContext.postApply(actionContext == null || !actionContext.avoidDefault, times);
 					if (player instanceof ServerPlayer serverPlayer) {
 						setItemInHand(serverPlayer, hand, context.getItem(0));
 						setItemInHand(
@@ -218,6 +217,7 @@ public class BlockKeyableRecipeType<R extends BlockKeyableRecipe> extends Lychee
 			}
 			if (tryMatch(recipe, level, context).isPresent()) {
 				context.put(recipe);
+				// callers of this method read avoidDefault from the context afterwards
 				recipe.value().applyPostActions(context, 1);
 				return recipe;
 			}

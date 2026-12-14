@@ -61,7 +61,6 @@ public class ItemShapelessRecipeType<R extends ILycheeRecipe<LycheeContext>> ext
 		final var excluded = Sets.newHashSet();
 		var level = context.level();
 		var itemShapelessContext = context.get(LycheeContextKey.ITEM_SHAPELESS);
-		final var actionContext = context.get(LycheeContextKey.ACTION);
 		major:
 		while (true) {
 			var matched = false;
@@ -94,10 +93,10 @@ public class ItemShapelessRecipeType<R extends ILycheeRecipe<LycheeContext>> ext
 								}
 							}
 						}
-						match.get().value().applyPostActions(context, times);
+						var actionContext = match.get().value().applyPostActions(context, times);
 						if (matcher.isPresent()) {
 							itemShapelessContext.totalItems -= context.get(LycheeContextKey.ITEM).postApply(
-									!actionContext.avoidDefault,
+									actionContext == null || !actionContext.avoidDefault,
 									times);
 						}
 						if (!recipe.value().maxRepeats().isAny()) {

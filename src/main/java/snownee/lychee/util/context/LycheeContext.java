@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import snownee.kiwi.recipe.EmptyRecipeInput;
 import snownee.lychee.LycheeRegistries;
+import snownee.lychee.context.ActionContext;
 import snownee.lychee.context.LootParamsContext;
 import snownee.lychee.util.codec.KeyDispatchedMapMapCodec;
 import snownee.lychee.util.recipe.ILycheeRecipe;
@@ -47,6 +48,22 @@ public class LycheeContext extends EmptyRecipeInput {
 
 	public LycheeContext(Map<LycheeContextKey<?>, Object> context) {
 		this.context = context;
+	}
+
+	/**
+	 * Creates a context for running post actions: every entry is shared with this context except
+	 * {@link LycheeContextKey#LOOT_PARAMS} and {@link LycheeContextKey#ACTION}, which get a copy and a fresh instance.
+	 * A delayed action chain then keeps mutating its own copy instead of the caller's context, so the caller's
+	 * post-processing is not affected and a later invocation cannot wipe the paused chain.
+	 */
+	public LycheeContext derive() {
+		var derived = new LycheeContext(new Reference2ReferenceOpenHashMap<>(context));
+		derived.level = level;
+		if (has(LycheeContextKey.LOOT_PARAMS, false)) {
+			derived.put(LycheeContextKey.LOOT_PARAMS, get(LycheeContextKey.LOOT_PARAMS).copy());
+		}
+		derived.put(LycheeContextKey.ACTION, new ActionContext());
+		return derived;
 	}
 
 	public boolean has(LycheeContextKey<?> key, boolean createIfAbsent) {
