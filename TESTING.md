@@ -87,6 +87,19 @@ those examples are also loaded by the dev datapack, and an unrelated recipe coul
 - A `runGameTest` failure right after `Test selection matcher (...) found no tests` (process exit value `-1`)
   means `-PgametestFilter` matched nothing.
 
+### Watching GameTests in a client
+
+`./gradlew runClientGametest` launches a dev client with the `lychee_gametest` test mod loaded. In a
+singleplayer world with cheats enabled, `/test run <test id>` runs one test; `/lychee_gametest runall
+[pauseTicks]` runs every `lychee_gametest` test one at a time at the same position, keeps each finished
+test scene visible for `pauseTicks` (default 20, max 1200; 20 ticks = 1 second) before clearing it and
+starting the next test. Progress is shown on a boss bar; the game test framework's per-test chat is
+muted while the sequence runs, so chat only receives the final summary. `/lychee_gametest stop` aborts
+the sequence. The command places the test structure above the surface, three blocks towards +Z from
+the command source (usually the player) when it is invoked. This run directory is
+`build/run/client-gametest-watch`, separate from Loom's `build/run/clientGameTest` (which the client
+GameTest task clears before each run).
+
 ### Manual client checklist (not covered by GameTest)
 
 GameTest runs the server side only. Client-only behaviour still needs a manual `runClient` pass:

@@ -6,6 +6,9 @@
 	"description": "Dev-only in-game tests for Lychee, run by Fabric's GameTest support.",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"snownee.lychee.gametest.LycheeGameTestMod"
+		],
 		"fabric-gametest": [
 			"snownee.lychee.gametest.RecipeLoadingTests",
 			"snownee.lychee.gametest.ItemBurningTests",
@@ -21,6 +24,9 @@
 			"snownee.lychee.gametest.PostActionTests"
 		]
 	},
+	"mixins": [
+		"lychee_gametest.mixins.json"
+	],
 	"depends": {
 		"minecraft": ">=26.4-",
 		"java": ">=25",

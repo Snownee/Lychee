@@ -72,6 +72,22 @@ fabricApi {
     }
 }
 
+// Dev client that also loads the `lychee_gametest` test mod, so `/test run <id>` or
+// `/lychee_gametest runall` can run the server GameTests visibly in a singleplayer world.
+// Launch with `./gradlew runClientGametest`.
+// Keep this directory distinct from Loom's `build/run/clientGameTest`: on case-insensitive file
+// systems those names collide, and Loom's clientGameTest run deletes its directory before launching.
+loom {
+    runs {
+        clientGametest {
+            inherit client
+            displayName = "Lychee Client Gametest"
+            sourceSet = "gametest"
+            runDirectory = file("build/run/client-gametest-watch")
+        }
+    }
+}
+
 // In-game tests: `./gradlew runGameTest`. Loom wires runGameTest into `check` (so `build` runs it too);
 // use `-x runGameTest` to skip it. `-PgametestFilter=<vanilla test selector>` runs a subset.
 def gameTestReport = layout.buildDirectory.file("test-results/gametest/TEST-gametest.xml")
