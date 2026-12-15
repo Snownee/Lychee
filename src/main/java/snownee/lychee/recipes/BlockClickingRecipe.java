@@ -25,6 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import snownee.kiwi.recipe.SizedIngredient;
 import snownee.lychee.LootContextKeys;
@@ -43,6 +44,7 @@ public class BlockClickingRecipe extends BlockInteractingRecipe {
 			final Level level,
 			final InteractionHand hand,
 			final BlockPos pos,
+			final BlockState state,
 			final Direction direction,
 			Action action
 	) {
@@ -59,7 +61,7 @@ public class BlockClickingRecipe extends BlockInteractingRecipe {
 		context.put(LycheeContextKey.CLICK_ACTION, action);
 		final var lootParams = context.initLootParams(RecipeTypes.BLOCK_CLICKING);
 		lootParams.set(LootContextKeys.DIRECTION, direction);
-		final var result = RecipeTypes.BLOCK_CLICKING.process(player, hand, pos, vec, context);
+		final var result = RecipeTypes.BLOCK_CLICKING.process(player, hand, pos, state, vec, context);
 		if (result.isEmpty() || result.get().canDestroy()) {
 			return InteractionResult.PASS;
 		}

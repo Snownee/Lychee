@@ -107,6 +107,7 @@ public class BlockKeyableRecipeType<R extends BlockKeyableRecipe> extends Lychee
 			Player player,
 			InteractionHand hand,
 			BlockPos pos,
+			BlockState blockstate,
 			Vec3 origin,
 			LycheeContext context
 	) {
@@ -114,7 +115,6 @@ public class BlockKeyableRecipeType<R extends BlockKeyableRecipe> extends Lychee
 			return Optional.empty();
 		}
 		final var level = player.level();
-		final var blockstate = level.getBlockState(pos);
 		final var recipes = recipesByBlock.getOrDefault(blockstate.getBlock(), List.of());
 		if (recipes.isEmpty() && anyBlockRecipes.isEmpty()) {
 			return Optional.empty();

@@ -34,6 +34,6 @@ public class MultiPlayerGameModeMixin {
 		if (minecraft.hitResult instanceof BlockHitResult blockHitResult) {
 			direction = blockHitResult.getDirection();
 		}
-		BlockClickingRecipe.invoke(minecraft.player, minecraft.level, InteractionHand.MAIN_HAND, destroyBlockPos, direction, BlockClickingRecipe.Action.ABORT);
+		BlockClickingRecipe.invoke(minecraft.player, minecraft.level, InteractionHand.MAIN_HAND, destroyBlockPos, minecraft.level.getBlockState(destroyBlockPos), direction, BlockClickingRecipe.Action.ABORT);
 	}
 }

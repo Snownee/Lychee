@@ -55,7 +55,8 @@ public class BlockInteractingRecipe extends LycheeRecipe<LycheeContext> implemen
 		context.put(LycheeContextKey.LEVEL, level);
 		final var lootParams = context.initLootParams(RecipeTypes.BLOCK_INTERACTING);
 		lootParams.set(LootContextKeys.DIRECTION, hitResult.getDirection());
-		final var result = RecipeTypes.BLOCK_INTERACTING.process(player, hand, hitResult.getBlockPos(), hitResult.getLocation(), context);
+		final var blockPos = hitResult.getBlockPos();
+		final var result = RecipeTypes.BLOCK_INTERACTING.process(player, hand, blockPos, level.getBlockState(blockPos), hitResult.getLocation(), context);
 		if (result.isPresent()) {
 			player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), true);
 			return InteractionResult.SUCCESS;

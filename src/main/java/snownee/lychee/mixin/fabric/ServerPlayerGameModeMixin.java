@@ -32,6 +32,6 @@ public class ServerPlayerGameModeMixin {
 		if (direction == null) {
 			direction = Direction.DOWN;
 		}
-		BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, direction, BlockClickingRecipe.Action.ABORT);
+		BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, level.getBlockState(pos), direction, BlockClickingRecipe.Action.ABORT);
 	}
 }

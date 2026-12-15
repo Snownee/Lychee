@@ -46,8 +46,8 @@ public final class InteractionTests {
 		helper.succeedWhen(() -> helper.assertItemEntityPresent(Items.GOLD_NUGGET, CLICKING_POS, 2));
 	}
 
-	// The fixture has no block_in: Fabric fires PlayerBlockBreakEvents.AFTER after vanilla removed the block, and
-	// BlockClickingRecipe looks the block up from the level at that point.
+	// Fabric fires PlayerBlockBreakEvents.AFTER after vanilla removed the block. The fixture matches a concrete block,
+	// so this fails if the handler looks the block up from the level instead of using the state passed by the event.
 	@GameTest(maxTicks = 20)
 	public void blockClickingStopRunsRecipe(GameTestHelper helper) {
 		helper.setBlock(CLICKING_POS, Blocks.NOTE_BLOCK);

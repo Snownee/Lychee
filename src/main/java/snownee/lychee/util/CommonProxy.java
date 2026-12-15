@@ -404,8 +404,8 @@ public class CommonProxy implements ModInitializer {
 
 		// Interaction recipes
 		UseBlockCallback.EVENT.register(BlockInteractingRecipe::invoke);
-		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> BlockClickingRecipe.invoke(player, level, hand, pos, direction, BlockClickingRecipe.Action.START));
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, Direction.UP, BlockClickingRecipe.Action.STOP));
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> BlockClickingRecipe.invoke(player, level, hand, pos, level.getBlockState(pos), direction, BlockClickingRecipe.Action.START));
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, state, Direction.UP, BlockClickingRecipe.Action.STOP));
 
 		// Dripstone recipes
 		Registry.register(

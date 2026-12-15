@@ -112,7 +112,7 @@ public class ClientProxy implements ClientModInitializer {
 
 		PictureInPictureRendererRegistry.register(context -> new VoxelElementRenderer());
 
-		ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, Direction.UP, BlockClickingRecipe.Action.STOP));
+		ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> BlockClickingRecipe.invoke(player, level, InteractionHand.MAIN_HAND, pos, state, Direction.UP, BlockClickingRecipe.Action.STOP));
 	}
 
 	@FunctionalInterface
