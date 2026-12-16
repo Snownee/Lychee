@@ -75,6 +75,7 @@ public class MarkerMixin implements ActionMarker {
 		}
 		lychee$data = result.getOrThrow();
 		var context = lychee$data.getContext();
+		context.put(LycheeContextKey.LEVEL, lychee$self().level());
 		if (context.has(LycheeContextKey.RECIPE_ID, false)) {
 			context.has(LycheeContextKey.RECIPE, true);
 		}
