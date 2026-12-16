@@ -80,6 +80,7 @@ public abstract class MarkerMixin extends Entity implements ActionMarker {
 		}
 		lychee$data = result.get().build(level());
 		var context = lychee$data.context();
+		context.put(LycheeContextKey.LEVEL, lychee$self().level());
 		if (context.has(LycheeContextKey.RECIPE_ID, false)) {
 			context.has(LycheeContextKey.RECIPE, true);
 		}
