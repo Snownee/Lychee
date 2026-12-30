@@ -27,6 +27,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.TooltipFlag;
@@ -145,8 +147,8 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 					slotBuilder.setCustomRenderer(
 							VanillaTypes.ITEM_STACK, new IIngredientRenderer<>() {
 								@Override
-								public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, TooltipFlag tooltipFlag) {
-									PostActionIngredientRenderer.INSTANCE.getTooltip(tooltip, action, tooltipFlag);
+								public void getTooltip(ITooltipBuilder tooltip, ItemStack ingredient, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+									PostActionIngredientRenderer.INSTANCE.getTooltip(tooltip, action, tooltipContext, player, tooltipFlag);
 								}
 
 								@Override
@@ -155,7 +157,7 @@ public class RvCategoryAdapter<R extends ILycheeRecipe<LycheeContext>> implement
 								}
 
 								@Override
-								public List<Component> getTooltip(ItemStack ingredient, TooltipFlag tooltipFlag) {
+								public List<Component> getTooltip(ItemStack ingredient, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
 									return List.of();
 								}
 							});
