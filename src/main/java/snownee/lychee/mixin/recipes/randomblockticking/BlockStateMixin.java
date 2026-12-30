@@ -4,14 +4,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -25,12 +22,12 @@ import snownee.lychee.util.context.LycheeContextKey;
 @Mixin(BlockStateBase.class)
 public class BlockStateMixin {
 
-	@WrapOperation(
-			method = "initCache", at = @At(
-			value = "INVOKE",
-			target = "Lnet/minecraft/world/level/block/Block;isRandomlyTicking(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
-	private boolean initCache(Block block, BlockState blockState, Operation<Boolean> original) {
-		return original.call(block, blockState) || ((RandomlyTickable) block).lychee$isTickable(blockState);
+	@Inject(at = @At("HEAD"), method = "isRandomlyTicking", cancellable = true)
+	private void isRandomlyTicking(CallbackInfoReturnable<Boolean> cir) {
+		@SuppressWarnings("DataFlowIssue") var blockState = (BlockState) (Object) this;
+		if (((RandomlyTickable) blockState.getBlock()).lychee$isTickable(blockState)) {
+			cir.setReturnValue(true);
+		}
 	}
 
 	@Inject(at = @At("HEAD"), method = "randomTick", cancellable = true)

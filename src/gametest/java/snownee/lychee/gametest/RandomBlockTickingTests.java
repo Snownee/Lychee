@@ -4,10 +4,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Runs {@code lychee:random_block_ticking} through the real {@code BlockState.randomTick} hook. The second test
- * guards against the recipe cache making unrelated blocks tickable.
+ * Runs {@code lychee:random_block_ticking} through the real {@code BlockState.randomTick} hook and checks that the
+ * server's random-tick loop will actually consider the recipe block. Other tests guard against the recipe cache
+ * making unrelated blocks randomly tickable.
  */
 public final class RandomBlockTickingTests {
 	private static final BlockPos FIXTURE_POS = new BlockPos(1, 0, 1);
@@ -18,6 +20,24 @@ public final class RandomBlockTickingTests {
 		helper.setBlock(FIXTURE_POS, Blocks.MOSS_BLOCK);
 		randomTick(helper, FIXTURE_POS);
 		helper.assertBlockPresent(Blocks.DIRT, FIXTURE_POS);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void recipeBlockIsRandomlyTickable(GameTestHelper helper) {
+		helper.setBlock(FIXTURE_POS, Blocks.MOSS_BLOCK);
+		BlockPos absolute = helper.absolutePos(FIXTURE_POS);
+		LevelChunk chunk = helper.getLevel().getChunkAt(absolute);
+		var section = chunk.getSection(chunk.getSectionIndex(absolute.getY()));
+		helper.assertTrue(
+				Blocks.MOSS_BLOCK.defaultBlockState().isRandomlyTicking(),
+				"Recipe block should be randomly tickable through Lychee");
+		helper.assertTrue(
+				section.isRandomlyTickingBlocks(),
+				"Chunk section should count the recipe block as randomly ticking");
+		helper.assertFalse(
+				Blocks.DIORITE.defaultBlockState().isRandomlyTicking(),
+				"Unrelated blocks should not be randomly tickable through Lychee");
 		helper.succeed();
 	}
 
